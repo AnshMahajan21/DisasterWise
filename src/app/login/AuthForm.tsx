@@ -23,12 +23,11 @@ import {
 } from "@/components/ui/card";
 import { Loader2, LogIn, UserPlus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useFirebase, setDocumentNonBlocking } from '@/firebase';
+import { useFirebase, setDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, AuthErrorCodes } from "firebase/auth";
-import { doc } from 'firebase/firestore';
+import { doc, collection, serverTimestamp } from 'firebase/firestore';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
@@ -71,8 +70,13 @@ export function AuthForm({ userType, isRegisterPage = false }: AuthFormProps) {
             id: user.uid,
             email: user.email,
             userType: userType,
-            createdAt: new Date().toISOString(),
+            createdAt: serverTimestamp(),
           }, { merge: true });
+
+          if (userType === 'admin') {
+            const adminRoleRef = doc(firestore, 'roles_admin', user.uid);
+            setDocumentNonBlocking(adminRoleRef, { grantedAt: serverTimestamp() }, { merge: true });
+          }
         }
         toast({
           title: "Registration Successful",
@@ -85,7 +89,7 @@ export function AuthForm({ userType, isRegisterPage = false }: AuthFormProps) {
           title: "Login Successful",
           description: "Welcome back!",
         });
-        router.push('/');
+        router.push(userType === 'admin' ? '/admin/dashboard' : '/');
       }
     } catch (error: any) {
       console.error(error.code, error.message);
@@ -173,9 +177,13 @@ export function AuthForm({ userType, isRegisterPage = false }: AuthFormProps) {
             </Button>
           </form>
         </Form>
-        <div className="mt-4 text-center text-sm">
+        <div className="mt-4 text-center text-sm space-x-2">
           <Link href={linkHref} className="underline">
             {linkText}
+          </Link>
+          <span>|</span>
+           <Link href={userType === 'student' ? '/login/admin' : '/login/student'} className="underline">
+            {userType === 'student' ? 'Teacher Login' : 'Student Login'}
           </Link>
         </div>
       </CardContent>

@@ -10,7 +10,8 @@ import {
   User,
   LogOut,
   LogIn,
-  Megaphone
+  Megaphone,
+  UserPlus
 } from 'lucide-react';
 import {
   SidebarMenu,
@@ -101,11 +102,19 @@ export function SidebarNav() {
         </>
       ) : (
         <>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild isActive={pathname === '/login/student'} tooltip={{children: 'Student Login'}}>
+           <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={pathname.startsWith('/login')} tooltip={{children: 'Login'}}>
               <a href="/login/student">
                 <LogIn />
-                <span>Student Login</span>
+                <span>Login</span>
+              </a>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={pathname.startsWith('/register')} tooltip={{children: 'Register'}}>
+              <a href="/register/student">
+                <UserPlus />
+                <span>Register</span>
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
