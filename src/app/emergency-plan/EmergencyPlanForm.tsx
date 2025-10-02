@@ -172,7 +172,7 @@ export default function EmergencyPlanForm() {
                  <p className="text-sm text-muted-foreground">This is a sample map based on your location. Always follow routes recommended by local authorities during an actual emergency.</p>
                 <div className="aspect-video w-full relative rounded-lg overflow-hidden border">
                      <Image
-                        src={`https://picsum.photos/seed/${plan.location.replace(/[^a-zA-Z0-9]/g, '')}/800/450`}
+                        src={`https://picsum.photos/seed/${form.getValues('location').replace(/[^a-zA-Z0-9]/g, '')}/800/450`}
                         alt="Evacuation Map"
                         data-ai-hint={plan.mapQuery}
                         fill
