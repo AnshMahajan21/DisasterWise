@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from 'react';
-import { useFirebase, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirebase, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { collection, query, orderBy, limit, Timestamp } from 'firebase/firestore';
 import { AlertCircle, Info, Megaphone, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,14 +16,16 @@ type Alert = {
 
 export default function AlertNotifications() {
   const { firestore } = useFirebase();
+  const { user, isUserLoading } = useUser();
   const [showAlert, setShowAlert] = useState(false);
   const [alertData, setAlertData] = useState<Alert | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const alertsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    // Only create the query if the user is authenticated
+    if (!firestore || !user) return null;
     return query(collection(firestore, 'alerts'), orderBy('timestamp', 'desc'), limit(1));
-  }, [firestore]);
+  }, [firestore, user]);
 
   const { data: alerts, isLoading } = useCollection<Alert>(alertsQuery);
 
@@ -34,7 +36,7 @@ export default function AlertNotifications() {
   }, []);
 
   useEffect(() => {
-    if (alerts && alerts.length > 0) {
+    if (user && alerts && alerts.length > 0) {
       const latestAlert = alerts[0];
       const lastDismissedAlertId = localStorage.getItem('lastDismissedAlertId');
 
@@ -46,7 +48,7 @@ export default function AlertNotifications() {
         }
       }
     }
-  }, [alerts]);
+  }, [alerts, user]);
 
   const handleDismiss = () => {
     setShowAlert(false);
@@ -57,7 +59,7 @@ export default function AlertNotifications() {
     if(audioRef.current) audioRef.current.currentTime = 0;
   };
 
-  if (!showAlert || !alertData || isLoading) {
+  if (isUserLoading || !showAlert || !alertData || isLoading || !user) {
     return null;
   }
 
