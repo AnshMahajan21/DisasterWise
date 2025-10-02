@@ -1,170 +1,195 @@
 /**
- * @description This ruleset enforces a strict user-ownership model for user-specific data while allowing public read access to learning resources and emergency information. Admin users are managed via a dedicated collection.
- * @dataStructure
- *  - /users/{userId}: Stores user profile data, accessible only to the user and admins.
- *  - /learningModules/{learningModuleId}: Stores learning modules, publicly readable.
- *  - /learningModules/{learningModuleId}/quizzes/{quizId}: Stores quizzes, publicly readable.
- *  - /emergencyResources/{emergencyResourceId}: Stores emergency resources, publicly readable.
- *  - /users/{userId}/progress/{progressId}: Stores user progress, accessible only to the user and admins.
- *  - /users/{userId}/riskAssessment: Stores risk assessments, accessible only to the user and admins.
- *  - /users/{userId}/emergencyPlan: Stores emergency plans, accessible only to the user and admins.
- *  - /roles_admin/{userId}: Indicates admin privileges; existence of document grants admin rights.
- *  - /alerts/{alertId}: Stores global alert notifications, writable by admins, readable by all authenticated users.
+ * @file Firestore Security Rules for SafeCampus Application
+ * @corePhilosophy This ruleset enforces a combination of user-ownership for personal data and public read access for shared resources, with admin overrides where necessary.
+ * @dataStructure The data is organized hierarchically:
+ *   - `/users/{userId}`: Contains personal user data.
+ *   - `/learningModules/{learningModuleId}`: Contains learning modules accessible to all.
+ *   - `/emergencyResources/{emergencyResourceId}`: Contains emergency resources accessible to all.
+ *   - `/alerts/{alertId}`: Contains global alert notifications.
+ *   - User-specific subcollections under `/users/{userId}`:  `progress`, `riskAssessment`, `emergencyPlan`.
  * @keySecurityDecisions
- *  - User listing is disallowed.
- *  - Public read access is granted for learning modules, quizzes, and emergency resources.
- *  - Strict ownership is enforced for user-specific data.
- *  - Admin privileges are determined by the existence of a document in the `/roles_admin` collection.
- * @denormalizationForAuthorization
- *  - User-specific data is nested under `/users/{userId}` to avoid `get()` calls for ownership checks.
+ *   - User data is strictly controlled via path-based ownership. Only the authenticated user can modify their own data.
+ *   - Learning modules and emergency resources are publicly readable.
+ *   - Admin privileges are granted via document existence check in `/roles_admin/{userId}`.
+ *   - User listing is disabled for privacy.
+ * @denormalizationForAuthorization N/A
+ * @structuralSegregation Publicly readable data (learning modules, emergency resources) is stored in separate collections from private user data.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows access to user profile data only to the owner or an admin.
+     * @description Secure user profiles.  Users can only read/write their own profile.
      * @path /users/{userId}
-     * @allow (get, update, delete) User with ID 'nUu3q3JQfIPQHxgo39Bykuxfu3x2' can access /users/nUu3q3JQfIPQHxgo39Bykuxfu3x2.
-     * @deny (get, update, delete) User with ID 'differentUserId' cannot access /users/nUu3q3JQfIPQHxgo39Bykuxfu3x2.
-     * @allow (create) User with ID 'nUu3q3JQfIPQHxgo39Bykuxfu3x2' can create /users/nUu3q3JQfIPQHxgo39Bykuxfu3x2.
-     * @deny (create) User with ID 'differentUserId' cannot create /users/nUu3q3JQfIPQHxgo39Bykuxfu3x2.
+     * @allow (create) User A creates their profile with ID 'A'.
+     * @allow (update) User A updates their own profile.
+     * @allow (get) User A reads their own profile.
+     * @deny (create) User A tries to create a profile with ID 'B'.
+     * @deny (update) User A tries to update User B's profile.
+     * @deny (delete) User A tries to delete User B's profile.
      * @principle Enforces document ownership for writes.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
+      allow get: if isSignedIn() && isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId) ;
+      allow delete: if isSignedIn() && isExistingOwner(userId);
     }
 
     /**
-     * @description Allows public read access to learning modules.
+     * @description Secure learning modules.  Learning modules are publicly readable. Only admins can create, update, or delete them.
      * @path /learningModules/{learningModuleId}
-     * @allow (get, list) Any user can read learning modules.
-     * @deny (create, update, delete) No user can create, update, or delete learning modules.
-     * @principle Allows public read access while restricting writes.
+     * @allow (get) Any user can read a learning module.
+     * @allow (list) Any user can list learning modules.
+     * @deny (create) A non-admin user tries to create a learning module.
+     * @deny (update) A non-admin user tries to update a learning module.
+     * @deny (delete) A non-admin user tries to delete a learning module.
+     * @principle Public read, admin-only writes.
      */
     match /learningModules/{learningModuleId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
     }
 
     /**
-     * @description Allows public read access to quizzes associated with learning modules.
+     * @description Secure quizzes associated with learning modules.  Quizzes are publicly readable. Only admins can create, update, or delete them.
      * @path /learningModules/{learningModuleId}/quizzes/{quizId}
-     * @allow (get, list) Any user can read quizzes.
-     * @deny (create, update, delete) No user can create, update, or delete quizzes.
-     * @principle Allows public read access while restricting writes.
+     * @allow (get) Any user can read a quiz.
+     * @allow (list) Any user can list quizzes.
+     * @deny (create) A non-admin user tries to create a quiz.
+     * @deny (update) A non-admin user tries to update a quiz.
+     * @deny (delete) A non-admin user tries to delete a quiz.
+     * @principle Public read, admin-only writes.
      */
     match /learningModules/{learningModuleId}/quizzes/{quizId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
     }
 
     /**
-     * @description Allows public read access to emergency resources.
+     * @description Secure emergency resources. Emergency resources are publicly readable. Only admins can create, update, or delete them.
      * @path /emergencyResources/{emergencyResourceId}
-     * @allow (get, list) Any user can read emergency resources.
-     * @deny (create, update, delete) No user can create, update, or delete emergency resources.
-     * @principle Allows public read access while restricting writes.
+     * @allow (get) Any user can read an emergency resource.
+     * @allow (list) Any user can list emergency resources.
+     * @deny (create) A non-admin user tries to create an emergency resource.
+     * @deny (update) A non-admin user tries to update an emergency resource.
+     * @deny (delete) A non-admin user tries to delete an emergency resource.
+     * @principle Public read, admin-only writes.
      */
     match /emergencyResources/{emergencyResourceId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
     }
 
     /**
-     * @description Allows access to user progress data only to the owner or an admin.
+     * @description Secure user progress data.  Users can only read/write their own progress data.
      * @path /users/{userId}/progress/{progressId}
-     * @allow (get, update, delete) User with ID 'nUu3q3JQfIPQHxgo39Bykuxfu3x2' can access /users/nUu3q3JQfIPQHxgo39Bykuxfu3x2/progress/someProgressId.
-     * @deny (get, update, delete) User with ID 'differentUserId' cannot access /users/nUu3q3JQfIPQHxgo39Bykuxfu3x2/progress/someProgressId.
-     * @allow (create) User with ID 'nUu3q3JQfIPQHxgo39Bykuxfu3x2' can create /users/nUu3q3JQfIPQHxgo39Bykuxfu3x2/progress/someProgressId.
-     * @deny (create) User with ID 'differentUserId' cannot create /users/nUu3q3JQfIPQHxgo39Bykuxfu3x2/progress/someProgressId.
+     * @allow (create) User A creates their progress entry with ID 'X' under their user ID.
+     * @allow (update) User A updates their own progress entry.
+     * @allow (get) User A reads their own progress entry.
+     * @deny (create) User A tries to create a progress entry with ID 'Y' under User B's ID.
+     * @deny (update) User A tries to update User B's progress entry.
+     * @deny (delete) User A tries to delete User B's progress entry.
      * @principle Enforces document ownership for writes.
      */
     match /users/{userId}/progress/{progressId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId) ;
+      allow delete: if isSignedIn() && isExistingOwner(userId);
     }
 
-    /**
-     * @description Allows access to user risk assessment data only to the owner or an admin.
-     * @path /users/{userId}/riskAssessment
-     * @allow (get, update, delete) User with ID 'nUu3q3JQfIPQHxgo39Bykuxfu3x2' can access /users/nUu3q3JQfIPQHxgo39Bykuxfu3x2/riskAssessment.
-     * @deny (get, update, delete) User with ID 'differentUserId' cannot access /users/nUu3q3JQfIPQHxgo39Bykuxfu3x2/riskAssessment.
-     * @allow (create) User with ID 'nUu3q3JQfIPQHxgo39Bykuxfu3x2' can create /users/nUu3q3JQfIPQHxgo39Bykuxfu3x2/riskAssessment.
-     * @deny (create) User with ID 'differentUserId' cannot create /users/nUu3q3JQfIPQHxgo39Bykuxfu3x2/riskAssessment.
-     * @principle Enforces document ownership for writes.
-     */
+     /**
+      * @description Secure risk assessment data.  Users can only read/write their own risk assessment data.
+      * @path /users/{userId}/riskAssessment
+      * @allow (create) User A creates their risk assessment under their user ID.
+      * @allow (update) User A updates their own risk assessment.
+      * @allow (get) User A reads their own risk assessment.
+      * @deny (create) User A tries to create a risk assessment under User B's ID.
+      * @deny (update) User A tries to update User B's risk assessment.
+      * @deny (delete) User A tries to delete User B's risk assessment.
+      * @principle Enforces document ownership for writes.
+      */
     match /users/{userId}/riskAssessment {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId) ;
+      allow delete: if isSignedIn() && isExistingOwner(userId);
     }
 
     /**
-     * @description Allows access to user emergency plan data only to the owner or an admin.
+     * @description Secure emergency plan data.  Users can only read/write their own emergency plan data.
      * @path /users/{userId}/emergencyPlan
-     * @allow (get, update, delete) User with ID 'nUu3q3JQfIPQHxgo39Bykuxfu3x2' can access /users/nUu3q3JQfIPQHxgo39Bykuxfu3x2/emergencyPlan.
-     * @deny (get, update, delete) User with ID 'differentUserId' cannot access /users/nUu3q3JQfIPQHxgo39Bykuxfu3x2/emergencyPlan.
-     * @allow (create) User with ID 'nUu3q3JQfIPQHxgo39Bykuxfu3x2' can create /users/nUu3q3JQfIPQHxgo39Bykuxfu3x2/emergencyPlan.
-     * @deny (create) User with ID 'differentUserId' cannot create /users/nUu3q3JQfIPQHxgo39Bykuxfu3x2/emergencyPlan.
+     * @allow (create) User A creates their emergency plan under their user ID.
+     * @allow (update) User A updates their own emergency plan.
+     * @allow (get) User A reads their own emergency plan.
+     * @deny (create) User A tries to create an emergency plan under User B's ID.
+     * @deny (update) User A tries to update User B's emergency plan.
+     * @deny (delete) User A tries to delete User B's emergency plan.
      * @principle Enforces document ownership for writes.
      */
     match /users/{userId}/emergencyPlan {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
     }
 
-    /**
-     * @description Confers admin privileges to a user if a document exists for their ID in this collection.
-     * @path /roles_admin/{userId}
-     */
+     /**
+      * @description Grants admin privileges to a user if the document exists.
+      * @path /roles_admin/{userId}
+      */
     match /roles_admin/{userId} {
-      allow get: if true; // Allows checking for the existence of the document
-      allow list: if false; // No listing
-      allow create: if isSignedIn(); // Only signed-in users can create, but existence implies admin
-      allow update: if false; // No updates
-      allow delete: if isSignedIn(); // Only signed-in users can delete the document.
+        allow get: if isAdmin();
+        allow list: if false;
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
     }
 
     /**
-     * @description Allows admins to write alert notifications, and all authenticated users to read them.
+     * @description Secure global alert notifications. Only admins can write alerts, but all authenticated users can read them.
      * @path /alerts/{alertId}
-     * @allow (get, list) Any authenticated user can read alerts.
-     * @allow (create, update, delete) Only admins can write alerts.
-     * @principle Restricts write access to admins, allows public read access to all authenticated users.
+     * @allow (get) Any authenticated user can read an alert.
+     * @allow (list) Any authenticated user can list alerts.
+     * @deny (create) A non-admin user tries to create an alert.
+     * @deny (update) A non-admin user tries to update an alert.
+     * @deny (delete) A non-admin user tries to delete an alert.
+     * @principle Admin-only writes, public reads for authenticated users.
      */
     match /alerts/{alertId} {
       allow get, list: if isSignedIn();
-      allow create, update, delete: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
     }
-  }
 
-  // Helper functions
-  function isSignedIn() {
-    return request.auth != null;
-  }
+    // ---- Helper Functions ----
+    function isSignedIn() {
+      return request.auth != null;
+    }
 
-  function isOwner(userId) {
-    return request.auth.uid == userId;
-  }
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
 
-  function isExistingOwner(userId) {
-    return isOwner(userId) && resource != null;
-  }
+    function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+    }
 
-  function isAdmin() {
-     return exists(/databases/(default)/documents/roles_admin/$(request.auth.uid));
+    function isAdmin() {
+        return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
   }
 }
