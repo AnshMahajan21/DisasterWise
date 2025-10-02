@@ -1,53 +1,10 @@
 import DashboardClient from '@/components/dashboard/DashboardClient';
-import { headers } from 'next/headers';
-import AlertNotifications from '@/components/dashboard/AlertNotifications';
-
-function getDisplayName(email: string | null | undefined): string {
-  if (!email) return 'User';
-  return email.split('@')[0];
-}
 
 export default function Home() {
-  // We are cheating here to get user info on the server.
-  // In a real app, you'd have a proper session management or pass this info differently.
-  const userEmail = headers().get('x-user-email');
-  const userDisplayName = getDisplayName(userEmail);
-
   return (
-    <div className="flex flex-col flex-1">
-       <AlertNotifications />
-      <main className="flex-1">
-        <div className="relative isolate pt-14">
-          <div className="py-12 sm:py-20 lg:pb-40">
-            <div className="mx-auto max-w-7xl px-6 lg:px-8">
-              <div className="mx-auto max-w-2xl text-center">
-                <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-6xl font-headline">
-                  Welcome to Disaster wise
-                </h1>
-                <p className="mt-6 text-lg leading-8 text-foreground/80">
-                 Stay informed, stay safe. Your journey to becoming prepared for any disaster starts here. Learn, practice, and plan for a safer future in India.
-                </p>
-                <div className="mt-10 flex items-center justify-center gap-x-6">
-                  <a
-                    href="/modules"
-                    className="rounded-md bg-primary px-3.5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                  >
-                    Start Learning
-                  </a>
-                  <a href="/risk-assessment" className="text-sm font-semibold leading-6 text-foreground">
-                    Assess Your Risk <span aria-hidden="true">→</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-background py-12 sm:py-16">
-          <div className="mx-auto max-w-7xl px-6 lg:px-8">
-            <DashboardClient />
-          </div>
-        </div>
+    <div className="flex flex-col flex-1 bg-slate-50 dark:bg-slate-900/50">
+      <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <DashboardClient />
       </main>
     </div>
   );

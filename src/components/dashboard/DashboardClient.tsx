@@ -2,63 +2,129 @@
 
 import { useProgress } from '@/hooks/use-progress';
 import { modules } from '@/lib/data';
-import { CheckCircle2, Circle } from 'lucide-react';
-import Link from 'next/link';
 import {
   Card,
   CardDescription,
   CardHeader,
   CardTitle,
+  CardContent,
 } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
+import { Progress } from '@/components/ui/progress';
+import { Waves, Activity, Lightbulb, Calendar, FileText } from 'lucide-react';
+import WelcomeHeader from './WelcomeHeader';
+import QuickStats from './QuickStats';
+import { QuickTips } from './QuickTips';
+import DrillsAndEventsCard from './DrillsAndEventsCard';
+import ResourcesCard from './ResourcesCard';
+
+function EarthquakeIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      {...props}
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M2 8.5h4L8 12l4-8 4 11.5h4" />
+      <path d="M11.5 6.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" />
+    </svg>
+  );
+}
+
+
+function HeatwaveIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg 
+      {...props}
+      xmlns="http://www.w3.org/2000/svg" 
+      width="24" 
+      height="24" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round"
+    >
+      <path d="M12 4V2"/>
+      <path d="m16.2 6.8 1.4-1.4"/>
+      <path d="M20 12h2"/>
+      <path d="m16.2 17.2 1.4 1.4"/>
+      <path d="M12 20v2"/>
+      <path d="m7.8 17.2-1.4 1.4"/>
+      <path d="M4 12H2"/>
+      <path d="m7.8 6.8-1.4-1.4"/>
+      <path d="M12 18a6 6 0 0 0 6-6c0-2-1-4-3-5"/>
+    </svg>
+  );
+}
+
+
+const moduleIcons: { [key: string]: React.ElementType } = {
+  earthquakes: EarthquakeIcon,
+  floods: Waves,
+  heatwaves: HeatwaveIcon,
+};
 
 export default function DashboardClient() {
-  const { completedModules } = useProgress();
+  const { completedModules, isLoaded } = useProgress();
 
-  const getModuleCardStyles = (slug: string) => {
-    switch (slug) {
-      case 'earthquakes':
-        return 'bg-blue-100/60 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 hover:shadow-blue-500/20';
-      case 'floods':
-        return 'bg-teal-100/60 dark:bg-teal-900/30 border-teal-200 dark:border-teal-800 hover:shadow-teal-500/20';
-      case 'heatwaves':
-        return 'bg-orange-100/60 dark:bg-orange-900/30 border-orange-200 dark:border-orange-800 hover:shadow-orange-500/20';
-      default:
-        return 'bg-card/80 backdrop-blur-sm';
+  const getStatus = (slug: string) => {
+    if (completedModules.includes(slug)) {
+      return { text: 'Completed', progress: 100, color: 'text-green-600' };
     }
+    // Simplified logic: If not completed, it's 'Not Started'.
+    // A more complex app might track 'In Progress' state.
+    return { text: 'Not Started', progress: 0, color: 'text-gray-500' };
   };
 
   return (
-    <div>
-      <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl font-headline mb-8 text-center">
-        Emergency Quick Tips with learning
-      </h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {modules.map((module) => {
-          const isCompleted = completedModules.includes(module.slug);
-          return (
-            <Link href={`/modules/${module.slug}`} key={module.slug} className="group">
-              <Card 
-                className={cn(
-                  "h-full transition-all duration-300 group-hover:shadow-xl group-hover:-translate-y-1 border-2",
-                  getModuleCardStyles(module.slug)
-                )}
-              >
-                <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <CardTitle className="text-xl font-headline">{module.title}</CardTitle>
-                    {isCompleted ? (
-                      <CheckCircle2 className="h-6 w-6 text-green-500 flex-shrink-0" />
-                    ) : (
-                      <Circle className="h-6 w-6 text-muted-foreground flex-shrink-0" />
-                    )}
-                  </div>
-                  <CardDescription className="pt-2">{module.description}</CardDescription>
+    <div className="space-y-8">
+      <WelcomeHeader />
+      
+      <div className="space-y-4">
+        <h2 className="text-2xl font-bold font-headline tracking-tight">Your Progress</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {modules.map((module) => {
+            const Icon = moduleIcons[module.slug] || Activity;
+            const status = getStatus(module.slug);
+            return (
+              <Card key={module.slug} className="hover:shadow-lg transition-shadow">
+                <CardHeader className='pb-2'>
+                   <div className='flex items-center gap-3'>
+                        <div className="bg-blue-100 dark:bg-blue-900/50 p-2 rounded-lg">
+                           <Icon className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                        </div>
+                        <CardTitle className="text-lg font-semibold">{module.title}</CardTitle>
+                   </div>
                 </CardHeader>
+                <CardContent>
+                  <Progress value={status.progress} className="h-2 mb-2" />
+                  <p className={`text-sm font-medium ${status.color}`}>
+                    {status.text}
+                  </p>
+                </CardContent>
               </Card>
-            </Link>
-          );
-        })}
+            );
+          })}
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <QuickTips />
+          <DrillsAndEventsCard />
+          <ResourcesCard />
+        </div>
+        <div className="lg:col-span-1">
+          <QuickStats completedCount={completedModules.length} totalCount={modules.length} />
+        </div>
       </div>
     </div>
   );
