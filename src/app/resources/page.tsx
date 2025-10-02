@@ -38,15 +38,15 @@ export default function ResourcesPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <Card>
+      <Card className="bg-green-50 dark:bg-green-900/20">
         <CardHeader>
-          <CardTitle className="text-3xl font-bold font-headline">Emergency Resource Directory</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-3xl font-bold font-headline text-green-900 dark:text-green-100">Emergency Resource Directory</CardTitle>
+          <CardDescription className="text-green-800 dark:text-green-200">
             A quick-access list of important contacts and organizations for emergency situations.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="border rounded-lg">
+          <div className="border rounded-lg bg-background/50">
             <Table>
               <TableHeader>
                 <TableRow>
