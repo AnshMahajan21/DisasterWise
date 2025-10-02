@@ -1,195 +1,256 @@
 /**
- * @file Firestore Security Rules for SafeCampus Application
- * @corePhilosophy This ruleset enforces a combination of user-ownership for personal data and public read access for shared resources, with admin overrides where necessary.
- * @dataStructure The data is organized hierarchically:
- *   - `/users/{userId}`: Contains personal user data.
- *   - `/learningModules/{learningModuleId}`: Contains learning modules accessible to all.
- *   - `/emergencyResources/{emergencyResourceId}`: Contains emergency resources accessible to all.
- *   - `/alerts/{alertId}`: Contains global alert notifications.
- *   - User-specific subcollections under `/users/{userId}`:  `progress`, `riskAssessment`, `emergencyPlan`.
- * @keySecurityDecisions
- *   - User data is strictly controlled via path-based ownership. Only the authenticated user can modify their own data.
- *   - Learning modules and emergency resources are publicly readable.
- *   - Admin privileges are granted via document existence check in `/roles_admin/{userId}`.
- *   - User listing is disabled for privacy.
- * @denormalizationForAuthorization N/A
- * @structuralSegregation Publicly readable data (learning modules, emergency resources) is stored in separate collections from private user data.
+ * @fileOverview Firestore Security Rules for the SafeCampus application.
+ *
+ * Core Philosophy:
+ * This ruleset implements a hybrid security model, blending user-based ownership with public read access for certain collections.
+ * User-specific data (profiles, progress, risk assessments, emergency plans) is strictly controlled,
+ * while learning modules and emergency resources are publicly readable. Admin privileges are managed through a dedicated collection,
+ * using document existence to confer elevated permissions.
+ *
+ * Data Structure:
+ * - `/users/{userId}`: User profile data, accessible only to the user and admins.
+ * - `/learningModules/{learningModuleId}`: Learning modules, publicly readable.
+ * - `/learningModules/{learningModuleId}/quizzes/{quizId}`: Quizzes associated with learning modules, publicly readable.
+ * - `/emergencyResources/{emergencyResourceId}`: Emergency resources, publicly readable.
+ * - `/users/{userId}/progress/{progressId}`: User progress data, accessible only to the user and admins.
+ * - `/users/{userId}/riskAssessment`: Risk assessment data, accessible only to the user and admins.
+ * - `/users/{userId}/emergencyPlan`: Emergency plan data, accessible only to the user and admins.
+ * - `/roles_admin/{userId}`: Admin role assignment via document existence.
+ * - `/alerts/{alertId}`: Alert messages, writable only by admins, readable by all authenticated users.
+ *
+ * Key Security Decisions:
+ * - Strict user-ownership for profile, progress, risk assessment, and emergency plan data.
+ * - Public read access for learning modules, quizzes, and emergency resources.
+ * - Admin privileges granted via document existence in the `/roles_admin` collection.
+ * - No user listing is allowed for the `/users` collection itself.
+ *
+ * Denormalization for Authorization:
+ * No denormalization is explicitly used in this ruleset.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Secure user profiles.  Users can only read/write their own profile.
+     * @description Manages user profile data, accessible only to the user and admins.
      * @path /users/{userId}
-     * @allow (create) User A creates their profile with ID 'A'.
-     * @allow (update) User A updates their own profile.
-     * @allow (get) User A reads their own profile.
-     * @deny (create) User A tries to create a profile with ID 'B'.
-     * @deny (update) User A tries to update User B's profile.
-     * @deny (delete) User A tries to delete User B's profile.
-     * @principle Enforces document ownership for writes.
+     * @allow (create) User with matching ID creates their profile (auth.uid == userId).
+     * @allow (get, update, delete) User with matching ID can access their profile (auth.uid == userId).
+     * @deny (create, get, update, delete) User attempts to access another user's profile (auth.uid != userId).
+     * @principle Enforces document ownership for writes, restricts access to a user's own data tree.
      */
     match /users/{userId} {
-      allow get: if isSignedIn() && isOwner(userId);
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isAdmin() {
+        return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+      }
+
+      allow get: if isSignedIn() && (isOwner(userId) || isAdmin());
       allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isOwner(userId) ;
-      allow delete: if isSignedIn() && isExistingOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isSignedIn() && (isOwner(userId) || isAdmin()) && resource.data.id == userId;
+      allow delete: if isSignedIn() && (isOwner(userId) || isAdmin()) && resource.data.id == userId;
     }
 
     /**
-     * @description Secure learning modules.  Learning modules are publicly readable. Only admins can create, update, or delete them.
+     * @description Manages learning module content, publicly readable.
      * @path /learningModules/{learningModuleId}
-     * @allow (get) Any user can read a learning module.
-     * @allow (list) Any user can list learning modules.
-     * @deny (create) A non-admin user tries to create a learning module.
-     * @deny (update) A non-admin user tries to update a learning module.
-     * @deny (delete) A non-admin user tries to delete a learning module.
-     * @principle Public read, admin-only writes.
+     * @allow (get, list) Anyone can read learning modules.
+     * @deny (create, update, delete) Only admins can write learning modules.
+     * @principle Public read access with owner-only writes (simulated with admin role).
      */
     match /learningModules/{learningModuleId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isAdmin() {
+        return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+      }
+
       allow get, list: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin() && resource != null;
-      allow delete: if isAdmin() && resource != null;
+      allow create: if isSignedIn() && isAdmin();
+      allow update: if isSignedIn() && isAdmin();
+      allow delete: if isSignedIn() && isAdmin();
     }
 
     /**
-     * @description Secure quizzes associated with learning modules.  Quizzes are publicly readable. Only admins can create, update, or delete them.
+     * @description Manages quizzes associated with learning modules, publicly readable.
      * @path /learningModules/{learningModuleId}/quizzes/{quizId}
-     * @allow (get) Any user can read a quiz.
-     * @allow (list) Any user can list quizzes.
-     * @deny (create) A non-admin user tries to create a quiz.
-     * @deny (update) A non-admin user tries to update a quiz.
-     * @deny (delete) A non-admin user tries to delete a quiz.
-     * @principle Public read, admin-only writes.
+     * @allow (get, list) Anyone can read quizzes.
+     * @deny (create, update, delete) Only admins can write quizzes.
+     * @principle Public read access with owner-only writes (simulated with admin role).
      */
     match /learningModules/{learningModuleId}/quizzes/{quizId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isAdmin() {
+        return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+      }
+
       allow get, list: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin() && resource != null;
-      allow delete: if isAdmin() && resource != null;
+      allow create: if isSignedIn() && isAdmin();
+      allow update: if isSignedIn() && isAdmin();
+      allow delete: if isSignedIn() && isAdmin();
     }
 
     /**
-     * @description Secure emergency resources. Emergency resources are publicly readable. Only admins can create, update, or delete them.
+     * @description Manages emergency resource information, publicly readable.
      * @path /emergencyResources/{emergencyResourceId}
-     * @allow (get) Any user can read an emergency resource.
-     * @allow (list) Any user can list emergency resources.
-     * @deny (create) A non-admin user tries to create an emergency resource.
-     * @deny (update) A non-admin user tries to update an emergency resource.
-     * @deny (delete) A non-admin user tries to delete an emergency resource.
-     * @principle Public read, admin-only writes.
+     * @allow (get, list) Anyone can read emergency resources.
+     * @deny (create, update, delete) Only admins can write emergency resources.
+     * @principle Public read access with owner-only writes (simulated with admin role).
      */
     match /emergencyResources/{emergencyResourceId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isAdmin() {
+        return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+      }
+
       allow get, list: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin() && resource != null;
-      allow delete: if isAdmin() && resource != null;
+      allow create: if isSignedIn() && isAdmin();
+      allow update: if isSignedIn() && isAdmin();
+      allow delete: if isSignedIn() && isAdmin();
     }
 
     /**
-     * @description Secure user progress data.  Users can only read/write their own progress data.
+     * @description Manages user progress data, accessible only to the user and admins.
      * @path /users/{userId}/progress/{progressId}
-     * @allow (create) User A creates their progress entry with ID 'X' under their user ID.
-     * @allow (update) User A updates their own progress entry.
-     * @allow (get) User A reads their own progress entry.
-     * @deny (create) User A tries to create a progress entry with ID 'Y' under User B's ID.
-     * @deny (update) User A tries to update User B's progress entry.
-     * @deny (delete) User A tries to delete User B's progress entry.
-     * @principle Enforces document ownership for writes.
+     * @allow (create) User with matching ID creates their progress data (auth.uid == userId).
+     * @allow (get, update, delete) User with matching ID can access their progress data (auth.uid == userId).
+     * @deny (create, get, update, delete) User attempts to access another user's progress data (auth.uid != userId).
+     * @principle Enforces document ownership for writes, restricts access to a user's own data tree.
      */
     match /users/{userId}/progress/{progressId} {
-      allow get: if isSignedIn() && isOwner(userId);
-      allow list: if isSignedIn() && isOwner(userId);
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isOwner(userId) ;
-      allow delete: if isSignedIn() && isExistingOwner(userId);
-    }
+      function isSignedIn() {
+        return request.auth != null;
+      }
 
-     /**
-      * @description Secure risk assessment data.  Users can only read/write their own risk assessment data.
-      * @path /users/{userId}/riskAssessment
-      * @allow (create) User A creates their risk assessment under their user ID.
-      * @allow (update) User A updates their own risk assessment.
-      * @allow (get) User A reads their own risk assessment.
-      * @deny (create) User A tries to create a risk assessment under User B's ID.
-      * @deny (update) User A tries to update User B's risk assessment.
-      * @deny (delete) User A tries to delete User B's risk assessment.
-      * @principle Enforces document ownership for writes.
-      */
-    match /users/{userId}/riskAssessment {
-      allow get: if isSignedIn() && isOwner(userId);
-      allow list: if isSignedIn() && isOwner(userId);
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isOwner(userId) ;
-      allow delete: if isSignedIn() && isExistingOwner(userId);
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isAdmin() {
+        return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+      }
+
+      allow get: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isSignedIn() && (isOwner(userId) || isAdmin()) && resource.data.userId == userId;
+      allow delete: if isSignedIn() && (isOwner(userId) || isAdmin()) && resource.data.userId == userId;
     }
 
     /**
-     * @description Secure emergency plan data.  Users can only read/write their own emergency plan data.
+     * @description Manages risk assessment data, accessible only to the user and admins.
+     * @path /users/{userId}/riskAssessment
+     * @allow (create, update, delete) User with matching ID can access their risk assessment data (auth.uid == userId).
+     * @deny (create, update, delete) User attempts to access another user's risk assessment data (auth.uid != userId).
+     * @principle Enforces document ownership for writes, restricts access to a user's own data tree.
+     */
+    match /users/{userId}/riskAssessment {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isAdmin() {
+        return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+      }
+
+      allow get: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isSignedIn() && (isOwner(userId) || isAdmin()) && resource.data.userId == userId;
+      allow delete: if isSignedIn() && (isOwner(userId) || isAdmin()) && resource.data.userId == userId;
+    }
+
+    /**
+     * @description Manages emergency plan data, accessible only to the user and admins.
      * @path /users/{userId}/emergencyPlan
-     * @allow (create) User A creates their emergency plan under their user ID.
-     * @allow (update) User A updates their own emergency plan.
-     * @allow (get) User A reads their own emergency plan.
-     * @deny (create) User A tries to create an emergency plan under User B's ID.
-     * @deny (update) User A tries to update User B's emergency plan.
-     * @deny (delete) User A tries to delete User B's emergency plan.
-     * @principle Enforces document ownership for writes.
+     * @allow (create, update, delete) User with matching ID can access their emergency plan data (auth.uid == userId).
+     * @deny (create, update, delete) User attempts to access another user's emergency plan data (auth.uid != userId).
+     * @principle Enforces document ownership for writes, restricts access to a user's own data tree.
      */
     match /users/{userId}/emergencyPlan {
-      allow get: if isSignedIn() && isOwner(userId);
-      allow list: if isSignedIn() && isOwner(userId);
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isOwner(userId);
-      allow delete: if isSignedIn() && isExistingOwner(userId);
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isAdmin() {
+        return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+      }
+
+      allow get: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isSignedIn() && (isOwner(userId) || isAdmin()) && resource.data.userId == userId;
+      allow delete: if isSignedIn() && (isOwner(userId) || isAdmin()) && resource.data.userId == userId;
     }
 
      /**
-      * @description Grants admin privileges to a user if the document exists.
+      * @description Confers admin privileges to the user.
       * @path /roles_admin/{userId}
+      * @allow (get) Only admins can check for other admins.
+      * @allow (create) Only admins can assign other admins.
+      * @allow (delete) Only admins can remove other admins.
+      * @deny (get, create, delete) Non-admins cannot manage admin roles.
       */
-    match /roles_admin/{userId} {
-        allow get: if isAdmin();
-        allow list: if false;
-        allow create: if false;
-        allow update: if false;
-        allow delete: if false;
+     match /roles_admin/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isAdmin() {
+        return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+      }
+
+      allow get: if isSignedIn() && isAdmin();
+      allow list: if false;
+      allow create: if isSignedIn() && isAdmin();
+      allow update: if false;
+      allow delete: if isSignedIn() && isAdmin();
     }
 
     /**
-     * @description Secure global alert notifications. Only admins can write alerts, but all authenticated users can read them.
+     * @description Manages global alert notifications sent by admins.
      * @path /alerts/{alertId}
-     * @allow (get) Any authenticated user can read an alert.
-     * @allow (list) Any authenticated user can list alerts.
-     * @deny (create) A non-admin user tries to create an alert.
-     * @deny (update) A non-admin user tries to update an alert.
-     * @deny (delete) A non-admin user tries to delete an alert.
-     * @principle Admin-only writes, public reads for authenticated users.
+     * @allow (get, list) All authenticated users can read alerts.
+     * @deny (create, update, delete) Only admins can write alerts.
+     * @principle Writable only by admins, readable by all authenticated users.
      */
     match /alerts/{alertId} {
-      allow get, list: if isSignedIn();
-      allow create: if isAdmin();
-      allow update: if isAdmin() && resource != null;
-      allow delete: if isAdmin() && resource != null;
-    }
+        function isSignedIn() {
+            return request.auth != null;
+        }
 
-    // ---- Helper Functions ----
-    function isSignedIn() {
-      return request.auth != null;
-    }
+        function isAdmin() {
+            return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+        }
 
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-
-    function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-    }
-
-    function isAdmin() {
-        return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+        allow get, list: if isSignedIn();
+        allow create: if isSignedIn() && isAdmin();
+        allow update: if false;
+        allow delete: if isSignedIn() && isAdmin();
     }
   }
 }
