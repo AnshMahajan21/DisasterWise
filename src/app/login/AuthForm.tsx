@@ -125,7 +125,7 @@ export function AuthForm({ userType, isRegisterPage = false }: AuthFormProps) {
         <div className="flex justify-center items-center mb-4">
             {isRegisterPage ? <UserPlus className="h-10 w-10 text-primary"/> : <LogIn className="h-10 w-10 text-primary" />}
         </div>
-        <CardTitle className="text-2xl font-bold font-headline">{title}</CardTitle>
+        <CardTitle className="text-2xl font-bold font-headline text-primary">{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
