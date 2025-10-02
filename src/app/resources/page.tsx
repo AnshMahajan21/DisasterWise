@@ -40,7 +40,7 @@ export default function ResourcesPage() {
     <div className="container mx-auto px-4 py-8">
       <Card className="bg-green-50 dark:bg-green-900/20">
         <CardHeader>
-          <CardTitle className="text-3xl font-bold font-headline text-green-900 dark:text-green-100">Emergency Resource Directory</CardTitle>
+          <CardTitle className="text-3xl font-bold font-headline"><span className="text-destructive">Emergency</span> Resource Directory</CardTitle>
           <CardDescription className="text-green-800 dark:text-green-200">
             A quick-access list of important contacts and organizations for emergency situations.
           </CardDescription>
