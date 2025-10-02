@@ -4,7 +4,8 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Card, CardContent } from "@/components/ui/card";
 
 export const metadata = {
-  title: "Personalized Risk Assessment | ResilienceHub",
+  title: "Personalized Risk Assessment | ResilienceHub India",
+  description: "Get a disaster risk assessment tailored to your location in India."
 };
 
 export default function RiskAssessmentPage() {
@@ -14,12 +15,12 @@ export default function RiskAssessmentPage() {
     <div className="container mx-auto px-4 py-8">
       <div className="grid lg:grid-cols-2 gap-12 items-center">
         <div className="space-y-4">
-          <h1 className="text-4xl font-bold font-headline">Personalized Risk Assessment</h1>
+          <h1 className="text-4xl font-bold font-headline">Personalized Risk Assessment for India</h1>
           <p className="text-lg text-foreground/80">
-            Understanding the specific risks in your area is the first step to effective preparation. Use our AI tool to get a tailored risk assessment based on your location.
+            Understanding the specific risks in your area is the first step to effective preparation. Use our AI tool to get a tailored risk assessment based on your location in India.
           </p>
           <p className="text-muted-foreground">
-            This tool analyzes geographical and historical data to identify potential natural disasters like earthquakes, floods, wildfires, and more that may affect you.
+            This tool analyzes geographical and historical data to identify potential natural disasters like floods, cyclones, earthquakes, heatwaves, and more that may affect you.
           </p>
         </div>
         {pageImage && (

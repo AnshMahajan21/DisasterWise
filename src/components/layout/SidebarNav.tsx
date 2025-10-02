@@ -7,12 +7,17 @@ import {
   LayoutDashboard,
   LifeBuoy,
   ShieldCheck,
+  User,
+  LogOut,
+  LogIn
 } from 'lucide-react';
 import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
+import { useFirebase } from '@/firebase';
+import { getAuth, signOut } from 'firebase/auth';
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -24,6 +29,12 @@ const navItems = [
 
 export function SidebarNav() {
   const pathname = usePathname();
+  const { user, isUserLoading } = useFirebase();
+
+  const handleLogout = async () => {
+    const auth = getAuth();
+    await signOut(auth);
+  };
 
   return (
     <SidebarMenu>
@@ -41,6 +52,46 @@ export function SidebarNav() {
           </SidebarMenuButton>
         </SidebarMenuItem>
       ))}
+      <div className="mt-auto" />
+      {isUserLoading ? (
+        <></>
+      ) : user ? (
+        <>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={pathname === '/profile'} tooltip={{children: 'Profile'}}>
+              <a href="/profile">
+                <User />
+                <span>Profile</span>
+              </a>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton onClick={handleLogout} tooltip={{children: 'Logout'}}>
+              <LogOut />
+              <span>Logout</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </>
+      ) : (
+        <>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={pathname === '/login/student'} tooltip={{children: 'Student Login'}}>
+              <a href="/login/student">
+                <LogIn />
+                <span>Student Login</span>
+              </a>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+           <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={pathname === '/login/admin'} tooltip={{children: 'Admin Login'}}>
+              <a href="/login/admin">
+                <LogIn />
+                <span>Admin Login</span>
+              </a>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </>
+      )}
     </SidebarMenu>
   );
 }

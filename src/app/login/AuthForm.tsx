@@ -1,0 +1,182 @@
+"use client";
+
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Loader2, LogIn, UserPlus } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useFirebase, setDocumentNonBlocking } from '@/firebase';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, AuthErrorCodes } from "firebase/auth";
+import { doc } from 'firebase/firestore';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
+const formSchema = z.object({
+  email: z.string().email({ message: "Please enter a valid email address." }),
+  password: z
+    .string()
+    .min(6, { message: "Password must be at least 6 characters long." }),
+});
+
+type AuthFormProps = {
+  userType: 'student' | 'admin';
+  isRegisterPage?: boolean;
+};
+
+export function AuthForm({ userType, isRegisterPage = false }: AuthFormProps) {
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
+  const { firestore } = useFirebase();
+  const router = useRouter();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsLoading(true);
+    const auth = getAuth();
+    const { email, password } = values;
+
+    try {
+      if (isRegisterPage) {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+        if (user && firestore) {
+          const userDocRef = doc(firestore, 'users', user.uid);
+          setDocumentNonBlocking(userDocRef, {
+            id: user.uid,
+            email: user.email,
+            userType: userType,
+            createdAt: new Date().toISOString(),
+          }, { merge: true });
+        }
+        toast({
+          title: "Registration Successful",
+          description: "You have been successfully registered.",
+        });
+        router.push('/');
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+        toast({
+          title: "Login Successful",
+          description: "Welcome back!",
+        });
+        router.push('/');
+      }
+    } catch (error: any) {
+      console.error(error.code, error.message);
+      let description = "An unexpected error occurred. Please try again.";
+      if (error.code === AuthErrorCodes.EMAIL_EXISTS) {
+        description = "This email is already in use. Please log in or use a different email.";
+      } else if (error.code === AuthErrorCodes.INVALID_LOGIN_CREDENTIALS) {
+        description = "Invalid email or password. Please check your credentials and try again.";
+      } else if (error.code === AuthErrorCodes.WEAK_PASSWORD) {
+        description = "The password is too weak. Please use at least 6 characters."
+      }
+
+      toast({
+        variant: "destructive",
+        title: "Authentication Failed",
+        description,
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  const title = isRegisterPage ? `Register as ${userType}` : `Login as ${userType}`;
+  const description = isRegisterPage
+    ? 'Create your account to get started.'
+    : 'Enter your credentials to access your dashboard.';
+  const buttonText = isRegisterPage ? 'Register' : 'Login';
+  const linkText = isRegisterPage
+    ? 'Already have an account? Login'
+    : "Don't have an account? Register";
+  const linkHref = isRegisterPage ? `/login/${userType}` : `/register/${userType}`;
+
+  return (
+    <Card className="w-full max-w-md shadow-2xl">
+      <CardHeader className="text-center">
+        <div className="flex justify-center items-center mb-4">
+            {isRegisterPage ? <UserPlus className="h-10 w-10 text-primary"/> : <LogIn className="h-10 w-10 text-primary" />}
+        </div>
+        <CardTitle className="text-2xl font-bold capitalize font-headline">{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email Address</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="email"
+                      placeholder="name@example.com"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Password</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="password"
+                      placeholder="••••••••"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
+              {buttonText}
+            </Button>
+          </form>
+        </Form>
+        <div className="mt-4 text-center text-sm">
+          <Link href={linkHref} className="underline">
+            {linkText}
+          </Link>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

@@ -1,9 +1,21 @@
 import DashboardClient from '@/components/dashboard/DashboardClient';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
+import { useFirebase } from '@/firebase';
+import { headers } from 'next/headers';
+
+function getDisplayName(email: string | null | undefined): string {
+  if (!email) return 'User';
+  return email.split('@')[0];
+}
+
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-home');
+  // We are cheating here to get user info on the server.
+  // In a real app, you'd have a proper session management or pass this info differently.
+  const userEmail = headers().get('x-user-email');
+  const userDisplayName = getDisplayName(userEmail);
 
   return (
     <div className="flex flex-col flex-1">
@@ -28,10 +40,10 @@ export default function Home() {
             <div className="mx-auto max-w-7xl px-6 lg:px-8">
               <div className="mx-auto max-w-2xl text-center">
                 <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-6xl font-headline">
-                  Welcome to ResilienceHub
+                  Welcome to ResilienceHub India
                 </h1>
                 <p className="mt-6 text-lg leading-8 text-foreground/80">
-                  Your journey to becoming prepared for any disaster starts here. Learn, practice, and plan for a safer future.
+                  Your journey to becoming prepared for any disaster starts here. Learn, practice, and plan for a safer future in India.
                 </p>
                 <div className="mt-10 flex items-center justify-center gap-x-6">
                   <a

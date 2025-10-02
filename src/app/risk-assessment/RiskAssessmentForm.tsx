@@ -26,7 +26,7 @@ import { personalizedRiskAssessment, type PersonalizedRiskAssessmentOutput } fro
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const formSchema = z.object({
-  location: z.string().min(2, "Location is required."),
+  location: z.string().min(2, "Location in India is required."),
 });
 
 export default function RiskAssessmentForm() {
@@ -44,7 +44,7 @@ export default function RiskAssessmentForm() {
     setIsLoading(true);
     setAssessment(null);
     try {
-      const result = await personalizedRiskAssessment(values);
+      const result = await personalizedRiskAssessment({ location: `${values.location}, India` });
       setAssessment(result);
     } catch (error) {
       console.error("Failed to get risk assessment:", error);
@@ -59,7 +59,7 @@ export default function RiskAssessmentForm() {
         <CardHeader>
           <CardTitle>Get Your Personalized Risk Assessment</CardTitle>
           <CardDescription>
-            Enter your location to identify potential disaster risks in your area.
+            Enter your location in India (e.g., city, state) to identify potential disaster risks in your area.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -70,9 +70,9 @@ export default function RiskAssessmentForm() {
                 name="location"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Your Location (e.g., City, State, ZIP Code)</FormLabel>
+                    <FormLabel>Your Location in India</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Miami, FL" {...field} />
+                      <Input placeholder="e.g., Chennai, Tamil Nadu" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

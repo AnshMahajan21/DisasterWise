@@ -53,6 +53,13 @@ export default function ModulePage({ params }: Props) {
 
   const moduleImage = PlaceHolderImages.find((img) => img.id === module.image);
 
+  const getSlugName = (slug: string) => {
+    if (slug.endsWith('s')) {
+      return slug.slice(0, -1);
+    }
+    return slug;
+  }
+
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-4xl mx-auto">
@@ -77,7 +84,7 @@ export default function ModulePage({ params }: Props) {
           <CardContent>
             <Accordion type="multiple" defaultValue={["before", "during", "after"]} className="w-full">
               <AccordionItem value="before">
-                <AccordionTrigger className="text-xl font-semibold font-headline">Before a {module.slug.slice(0, -1)}</AccordionTrigger>
+                <AccordionTrigger className="text-xl font-semibold font-headline">Before a {getSlugName(module.slug)}</AccordionTrigger>
                 <AccordionContent>
                   <ul className="list-disc space-y-2 pl-6">
                     {module.content.before.map((item, index) => (
@@ -87,7 +94,7 @@ export default function ModulePage({ params }: Props) {
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="during">
-                <AccordionTrigger className="text-xl font-semibold font-headline">During a {module.slug.slice(0, -1)}</AccordionTrigger>
+                <AccordionTrigger className="text-xl font-semibold font-headline">During a {getSlugName(module.slug)}</AccordionTrigger>
                 <AccordionContent>
                   <ul className="list-disc space-y-2 pl-6">
                     {module.content.during.map((item, index) => (
@@ -97,7 +104,7 @@ export default function ModulePage({ params }: Props) {
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="after">
-                <AccordionTrigger className="text-xl font-semibold font-headline">After a {module.slug.slice(0, -1)}</AccordionTrigger>
+                <AccordionTrigger className="text-xl font-semibold font-headline">After a {getSlugName(module.slug)}</AccordionTrigger>
                 <AccordionContent>
                   <ul className="list-disc space-y-2 pl-6">
                     {module.content.after.map((item, index) => (
