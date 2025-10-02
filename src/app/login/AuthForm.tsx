@@ -127,7 +127,7 @@ export function AuthForm({ userType, isRegisterPage = false }: AuthFormProps) {
         </div>
         <CardTitle className={cn(
           "text-2xl font-bold font-headline",
-          !isRegisterPage && userType === 'student' && "text-primary"
+          !isRegisterPage && "text-primary"
         )}>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
