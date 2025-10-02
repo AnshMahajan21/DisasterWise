@@ -2,9 +2,9 @@
   "placeholderImages": [
     {
       "id": "hero-home",
-      "description": "Students walking on a university campus in India, representing a safe and vibrant learning environment.",
-      "imageUrl": "https://images.unsplash.com/photo-1620146930925-a46c57d39943?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-      "imageHint": "indian campus"
+      "description": "Graphic for Emergency Preparedness & Disaster Management",
+      "imageUrl": "https://i.imgur.com/3l6n55H.png",
+      "imageHint": "disaster preparedness"
     },
     {
       "id": "earthquake-module",
@@ -27,7 +27,7 @@
     {
       "id": "risk-assessment",
       "description": "A magnifying glass over a map of India, symbolizing risk assessment.",
-      "imageUrl": "https://images.unsplash.com/photo-1617480088906-60b89b36f305?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxyaXNrJTIwbWFwfGVufDB8fHx8fDE3NTkzNzEyNjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1617480088906-60b89b3b305?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxyaXNrJTIwbWFwfGVufDB8fHx8fDE3NTkzNzEyNjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "risk map India"
     },
     {
