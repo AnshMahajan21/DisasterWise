@@ -9,7 +9,7 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { SidebarNav } from './SidebarNav';
-import { Home, Shield } from 'lucide-react';
+import { Logo } from './Logo';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -17,7 +17,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2">
-            <Shield className="w-8 h-8 text-primary" />
+            <Logo className="w-8 h-8" />
             <h1 className="text-2xl font-bold font-headline">SafeCampus</h1>
           </div>
         </SidebarHeader>
@@ -29,7 +29,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 lg:hidden">
           <SidebarTrigger />
           <div className="flex items-center gap-2">
-            <Shield className="w-6 h-6 text-primary" />
+            <Logo className="w-6 h-6" />
             <h1 className="text-xl font-bold font-headline">SafeCampus</h1>
           </div>
         </header>
