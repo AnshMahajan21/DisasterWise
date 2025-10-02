@@ -1,0 +1,401 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the ResilienceHub application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "userType": {
+          "type": "string",
+          "description": "User access level: either 'admin' or 'student'"
+        },
+        "location": {
+          "type": "string",
+          "description": "User's location for personalized risk assessment and emergency plan generation."
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "userType",
+        "location"
+      ]
+    },
+    "LearningModule": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LearningModule",
+      "type": "object",
+      "description": "Represents a learning module covering a specific disaster type.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LearningModule entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the learning module."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the learning module content."
+        },
+        "content": {
+          "type": "string",
+          "description": "Detailed content of the learning module (e.g., text, links, embedded media)."
+        },
+        "disasterType": {
+          "type": "string",
+          "description": "Type of disaster covered in the module (e.g., earthquake, flood)."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "content",
+        "disasterType"
+      ]
+    },
+    "Quiz": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Quiz",
+      "type": "object",
+      "description": "Represents a self-assessment quiz associated with a learning module.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Quiz entity."
+        },
+        "learningModuleId": {
+          "type": "string",
+          "description": "Reference to LearningModule. (Relationship: LearningModule 1:N Quiz)"
+        },
+        "questions": {
+          "type": "string",
+          "description": "Array of questions in the quiz (JSON formatted)."
+        }
+      },
+      "required": [
+        "id",
+        "learningModuleId",
+        "questions"
+      ]
+    },
+    "EmergencyResource": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "EmergencyResource",
+      "type": "object",
+      "description": "Represents an emergency resource (e.g., shelter, hospital, organization).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the EmergencyResource entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the emergency resource."
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of emergency resource (e.g., shelter, hospital)."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the emergency resource."
+        },
+        "contactInformation": {
+          "type": "string",
+          "description": "Contact information for the emergency resource (e.g., phone number, email)."
+        },
+        "locationData": {
+          "type": "string",
+          "description": "Location data (e.g., latitude, longitude) of the emergency resource."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type",
+        "address",
+        "contactInformation",
+        "locationData"
+      ]
+    },
+    "UserProgress": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProgress",
+      "type": "object",
+      "description": "Tracks a user's progress through learning modules and quizzes.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProgress entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N UserProgress)"
+        },
+        "learningModuleId": {
+          "type": "string",
+          "description": "Reference to LearningModule. (Relationship: LearningModule 1:N UserProgress)"
+        },
+        "quizId": {
+          "type": "string",
+          "description": "Reference to Quiz. (Relationship: Quiz 1:N UserProgress)"
+        },
+        "progress": {
+          "type": "number",
+          "description": "The progress of the user in the given module or quiz. Represented as a number between 0 and 100.",
+          "format": "number"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "learningModuleId",
+        "quizId",
+        "progress"
+      ]
+    },
+    "RiskAssessment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RiskAssessment",
+      "type": "object",
+      "description": "Stores the risk assessment data for a user based on their location.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RiskAssessment entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 RiskAssessment)"
+        },
+        "location": {
+          "type": "string",
+          "description": "The location used for risk assessment."
+        },
+        "identifiedRisks": {
+          "type": "string",
+          "description": "JSON formatted array of risks identified for the location."
+        },
+        "assessmentDate": {
+          "type": "string",
+          "description": "Date and time when the risk assessment was performed.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "location",
+        "identifiedRisks",
+        "assessmentDate"
+      ]
+    },
+    "EmergencyPlan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "EmergencyPlan",
+      "type": "object",
+      "description": "Stores the personalized emergency plan data for a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the EmergencyPlan entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 EmergencyPlan)"
+        },
+        "planDetails": {
+          "type": "string",
+          "description": "JSON formatted details of the emergency plan, including evacuation routes, emergency contacts, and kit contents."
+        },
+        "creationDate": {
+          "type": "string",
+          "description": "Date and time when the emergency plan was created.",
+          "format": "date-time"
+        },
+        "lastUpdated": {
+          "type": "string",
+          "description": "Date and time when the emergency plan was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "planDetails",
+        "creationDate",
+        "lastUpdated"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information.  Path-based ownership ensures that only the user (or an admin) can access their profile data.  Includes fields like 'firstName', 'lastName', 'email', 'userType', and 'location'.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/learningModules/{learningModuleId}",
+        "definition": {
+          "entityName": "LearningModule",
+          "schema": {
+            "$ref": "#/backend/entities/LearningModule"
+          },
+          "description": "Stores learning module content. Accessible to all users.",
+          "params": [
+            {
+              "name": "learningModuleId",
+              "description": "The unique identifier for the learning module."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/learningModules/{learningModuleId}/quizzes/{quizId}",
+        "definition": {
+          "entityName": "Quiz",
+          "schema": {
+            "$ref": "#/backend/entities/Quiz"
+          },
+          "description": "Stores quizzes associated with learning modules.  Accessible to all users.",
+          "params": [
+            {
+              "name": "learningModuleId",
+              "description": "The unique identifier for the learning module."
+            },
+            {
+              "name": "quizId",
+              "description": "The unique identifier for the quiz."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/emergencyResources/{emergencyResourceId}",
+        "definition": {
+          "entityName": "EmergencyResource",
+          "schema": {
+            "$ref": "#/backend/entities/EmergencyResource"
+          },
+          "description": "Stores emergency resource information (shelters, hospitals, etc.). Accessible to all users.",
+          "params": [
+            {
+              "name": "emergencyResourceId",
+              "description": "The unique identifier for the emergency resource."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/progress/{progressId}",
+        "definition": {
+          "entityName": "UserProgress",
+          "schema": {
+            "$ref": "#/backend/entities/UserProgress"
+          },
+          "description": "Stores user progress data for each learning module and quiz. Path-based ownership ensures that only the user (or an admin) can access their progress data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "progressId",
+              "description": "The unique identifier for the progress entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/riskAssessment",
+        "definition": {
+          "entityName": "RiskAssessment",
+          "schema": {
+            "$ref": "#/backend/entities/RiskAssessment"
+          },
+          "description": "Stores risk assessment data for a user.  Path-based ownership ensures that only the user (or an admin) can access their risk assessment data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/emergencyPlan",
+        "definition": {
+          "entityName": "EmergencyPlan",
+          "schema": {
+            "$ref": "#/backend/entities/EmergencyPlan"
+          },
+          "description": "Stores emergency plan data for a user. Path-based ownership ensures that only the user (or an admin) can access their emergency plan data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "adminRole",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "This document's existence confers admin privileges to the user.  The document itself can be empty.  Existence is checked in security rules.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support the ResilienceHub application's core features, focusing on user-specific data, learning resources, and emergency information. Authorization Independence is achieved by structuring user-related data under their respective user IDs, eliminating the need for `get()` calls in security rules to verify ownership. For collaborative data (if any), membership maps would be denormalized into subcollections. Structural Segregation ensures that collections contain documents with similar security requirements, enabling secure `list` operations (QAPs). Admin users are handled using existence checks in a dedicated collection.\n\nThe structure also supports the user stories of the app: \n\n*   Learning Modules: Modules are stored globally and accessible to all users.\n*   Self-Assessment Quizzes: Quizzes are associated with learning modules via the `learningModuleId` and similarly are stored globally and accessible to all users.\n*   Emergency Resource Directory: Resources are stored globally and accessible to all users.\n*   Progress Tracking: Progress is tracked per user per module/quiz and stored under the user's ID, ensuring only the user can access their own progress.\n*   Personalized Risk Assessment: Risk assessments are stored under the user's ID, guaranteeing only the user and admins can access this data.\n*   Emergency Plan Generator: Emergency plans are stored under the user's ID, so that only they and admins can access the data."
+  }
+}
