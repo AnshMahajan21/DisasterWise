@@ -30,7 +30,6 @@ import {
 } from "@/components/ui/accordion";
 import { Loader2, Route, ShieldAlert, Package, MapIcon, ExternalLink } from "lucide-react";
 import { generateEmergencyPlan, type EmergencyPlanOutput } from "@/ai/flows/emergency-plan-generator";
-import Image from "next/image";
 
 const formSchema = z.object({
   location: z.string().min(2, "Location is required."),
@@ -40,6 +39,7 @@ const formSchema = z.object({
 export default function EmergencyPlanForm() {
   const [plan, setPlan] = useState<EmergencyPlanOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [mapSrc, setMapSrc] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -52,9 +52,13 @@ export default function EmergencyPlanForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setPlan(null);
+    setMapSrc(null);
     try {
       const result = await generateEmergencyPlan(values);
       setPlan(result);
+      const query = `${result.mapQuery}, ${values.location}`;
+      setMapSrc(`https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`);
+
     } catch (error) {
       console.error("Failed to generate emergency plan:", error);
       // Optionally, show an error toast to the user
@@ -171,27 +175,32 @@ export default function EmergencyPlanForm() {
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
-
-            <div className="space-y-4">
-                 <h3 className="text-lg font-semibold flex items-center gap-2">
-                    <MapIcon className="h-5 w-5 text-primary" />
-                    Evacuation Map
-                </h3>
-                 <p className="text-sm text-muted-foreground">This is a sample map based on your location. Always follow routes recommended by local authorities during an actual emergency.</p>
-                <div className="aspect-video w-full relative rounded-lg overflow-hidden border">
-                     <Image
-                        src={`https://picsum.photos/seed/${form.getValues('location').replace(/[^a-zA-Z0-9]/g, '')}/800/450`}
-                        alt="Evacuation Map"
-                        data-ai-hint={plan.mapQuery}
-                        fill
-                        className="object-cover"
-                    />
-                </div>
-                <Button onClick={handleOpenDirections}>
-                    <ExternalLink className="mr-2 h-4 w-4" />
-                    View Directions on Map
-                </Button>
-            </div>
+            
+            {mapSrc && (
+              <div className="space-y-4">
+                  <h3 className="text-lg font-semibold flex items-center gap-2">
+                      <MapIcon className="h-5 w-5 text-primary" />
+                      Evacuation Map
+                  </h3>
+                  <p className="text-sm text-muted-foreground">This is a map of the area. Always follow routes recommended by local authorities during an actual emergency.</p>
+                  <div className="aspect-video w-full relative rounded-lg overflow-hidden border">
+                      <iframe
+                          src={mapSrc}
+                          width="100%"
+                          height="100%"
+                          style={{ border: 0 }}
+                          allowFullScreen={true}
+                          loading="lazy"
+                          referrerPolicy="no-referrer-when-downgrade"
+                          title="Evacuation Map"
+                      ></iframe>
+                  </div>
+                  <Button onClick={handleOpenDirections}>
+                      <ExternalLink className="mr-2 h-4 w-4" />
+                      View Directions on Map
+                  </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
