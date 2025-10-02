@@ -18,7 +18,7 @@ const EmergencyPlanInputSchema = z.object({
 export type EmergencyPlanInput = z.infer<typeof EmergencyPlanInputSchema>;
 
 const EmergencyPlanOutputSchema = z.object({
-  evacuationRoutes: z.string().describe('Suggested evacuation routes.'),
+  evacuationRoutes: z.string().describe('A step-by-step description of suggested evacuation routes from the user\'s location.'),
   emergencyKitSuggestions: z.string().describe('Suggestions for items to include in an emergency kit.'),
   additionalSafetyTips: z.string().describe('Any additional safety tips based on location and risks.'),
   mapQuery: z.string().describe('A 2-word map search query for an evacuation route from the location. e.g., "evacuation route"')
@@ -33,7 +33,16 @@ const prompt = ai.definePrompt({
   name: 'emergencyPlanPrompt',
   input: {schema: EmergencyPlanInputSchema},
   output: {schema: EmergencyPlanOutputSchema},
-  prompt: `You are an AI assistant designed to generate personalized emergency plans for users based on their location and identified risks.\n\nLocation: {{{location}}}\nIdentified Risks: {{{identifiedRisks}}}\n\nBased on the user's location and the identified risks, generate an emergency plan that includes suggested evacuation routes, suggestions for items to include in an emergency kit, and any additional safety tips. Also provide a 2-word map search query for a visual evacuation route.`,
+  prompt: `You are an AI assistant designed to generate personalized emergency plans for users based on their location and identified risks.
+
+Location: {{{location}}}
+Identified Risks: {{{identifiedRisks}}}
+
+Based on the user's location and the identified risks, generate an emergency plan. 
+- For evacuation routes, provide a clear, step-by-step description for evacuating the area.
+- Include suggestions for items in an emergency kit.
+- Provide any additional safety tips.
+- Provide a 2-word map search query for a visual evacuation route.`,
 });
 
 const emergencyPlanFlow = ai.defineFlow(

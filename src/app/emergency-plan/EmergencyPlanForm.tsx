@@ -144,7 +144,7 @@ export default function EmergencyPlanForm() {
                     Evacuation Routes
                   </div>
                 </AccordionTrigger>
-                <AccordionContent className="prose prose-sm dark:prose-invert max-w-none">
+                <AccordionContent className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
                   <p>{plan.evacuationRoutes}</p>
                 </AccordionContent>
               </AccordionItem>
