@@ -4,7 +4,7 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Card, CardContent } from "@/components/ui/card";
 
 export const metadata = {
-  title: "Personalized Risk Assessment | SafeCamp Bharat",
+  title: "Personalized Risk Assessment | Disaster wise",
   description: "Get a disaster risk assessment tailored to your location in India."
 };
 

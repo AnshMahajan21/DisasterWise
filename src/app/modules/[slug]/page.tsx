@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props) {
   }
 
   return {
-    title: `${module.title} | SafeCamp Bharat`,
+    title: `${module.title} | Disaster wise`,
     description: module.description,
   };
 }

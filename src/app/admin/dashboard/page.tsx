@@ -9,7 +9,7 @@ import {
 import { Megaphone } from "lucide-react";
 
 export const metadata = {
-  title: "Admin Dashboard | SafeCamp Bharat",
+  title: "Admin Dashboard | Disaster wise",
 };
 
 export default function AdminDashboardPage() {
