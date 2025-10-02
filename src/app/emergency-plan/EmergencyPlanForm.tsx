@@ -28,7 +28,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Loader2, Route, ShieldAlert, Package, MapIcon } from "lucide-react";
+import { Loader2, Route, ShieldAlert, Package, MapIcon, ExternalLink } from "lucide-react";
 import { generateEmergencyPlan, type EmergencyPlanOutput } from "@/ai/flows/emergency-plan-generator";
 import Image from "next/image";
 
@@ -61,6 +61,14 @@ export default function EmergencyPlanForm() {
     }
     setIsLoading(false);
   }
+
+  const handleOpenDirections = () => {
+    if (!plan) return;
+    const location = form.getValues('location');
+    const query = `${plan.mapQuery} from ${location}`;
+    const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    window.open(url, '_blank');
+  };
 
   return (
     <div className="space-y-8">
@@ -179,6 +187,10 @@ export default function EmergencyPlanForm() {
                         className="object-cover"
                     />
                 </div>
+                <Button onClick={handleOpenDirections}>
+                    <ExternalLink className="mr-2 h-4 w-4" />
+                    View Directions on Map
+                </Button>
             </div>
           </CardContent>
         </Card>
