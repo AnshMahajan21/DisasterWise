@@ -15,7 +15,9 @@ export default function RiskAssessmentPage() {
     <div className="container mx-auto px-4 py-8">
       <div className="grid lg:grid-cols-2 gap-12 items-center">
         <div className="space-y-4">
-          <h1 className="text-4xl font-bold font-headline">Personalized Risk Assessment for India</h1>
+          <h1 className="text-4xl font-bold font-headline">
+            Personalized <span className="text-destructive">Risk Assessment</span> for India
+          </h1>
           <p className="text-lg text-foreground/80">
             Understanding the specific risks in your area is the first step to effective preparation. Use our AI tool to get a tailored risk assessment based on your location in India.
           </p>
