@@ -1,0 +1,48 @@
+'use server';
+
+/**
+ * @fileOverview Generates a personalized emergency plan based on user location and identified risks.
+ *
+ * - generateEmergencyPlan - A function that generates the emergency plan.
+ * - EmergencyPlanInput - The input type for the generateEmergencyPlan function.
+ * - EmergencyPlanOutput - The return type for the generateEmergencyPlan function.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+const EmergencyPlanInputSchema = z.object({
+  location: z.string().describe('The user\u2019s current location.'),
+  identifiedRisks: z.string().describe('The risks identified in the user\u2019s area.'),
+});
+export type EmergencyPlanInput = z.infer<typeof EmergencyPlanInputSchema>;
+
+const EmergencyPlanOutputSchema = z.object({
+  evacuationRoutes: z.string().describe('Suggested evacuation routes.'),
+  emergencyKitSuggestions: z.string().describe('Suggestions for items to include in an emergency kit.'),
+  additionalSafetyTips: z.string().describe('Any additional safety tips based on location and risks.'),
+});
+export type EmergencyPlanOutput = z.infer<typeof EmergencyPlanOutputSchema>;
+
+export async function generateEmergencyPlan(input: EmergencyPlanInput): Promise<EmergencyPlanOutput> {
+  return emergencyPlanFlow(input);
+}
+
+const prompt = ai.definePrompt({
+  name: 'emergencyPlanPrompt',
+  input: {schema: EmergencyPlanInputSchema},
+  output: {schema: EmergencyPlanOutputSchema},
+  prompt: `You are an AI assistant designed to generate personalized emergency plans for users based on their location and identified risks.\n\nLocation: {{{location}}}\nIdentified Risks: {{{identifiedRisks}}}\n\nBased on the user's location and the identified risks, generate an emergency plan that includes suggested evacuation routes, suggestions for items to include in an emergency kit, and any additional safety tips.\n\nEvacuation Routes:\nEmergency Kit Suggestions:\nAdditional Safety Tips:`,
+});
+
+const emergencyPlanFlow = ai.defineFlow(
+  {
+    name: 'emergencyPlanFlow',
+    inputSchema: EmergencyPlanInputSchema,
+    outputSchema: EmergencyPlanOutputSchema,
+  },
+  async input => {
+    const {output} = await prompt(input);
+    return output!;
+  }
+);

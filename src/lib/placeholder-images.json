@@ -1,3 +1,46 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-home",
+      "description": "A person stands on a cliff overlooking a valley with a map, symbolizing planning and preparedness.",
+      "imageUrl": "https://images.unsplash.com/photo-1752392185223-c1d5d5f1d7af?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwcmVwYXJlZG5lc3MlMjBwbGFubmluZ3xlbnwwfHx8fDE3NTkzNzEyNjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "preparedness planning"
+    },
+    {
+      "id": "earthquake-module",
+      "description": "Stylized illustration of seismic waves moving through city buildings during an earthquake.",
+      "imageUrl": "https://images.unsplash.com/photo-1710022115470-9a6c05ce5a28?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxlYXJ0aHF1YWtlJTIwaWxsdXN0cmF0aW9ufGVufDB8fHx8MTc1OTM3MTI2MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "earthquake illustration"
+    },
+    {
+      "id": "flood-module",
+      "description": "Illustration of a house partially submerged in floodwaters, with a rescue boat nearby.",
+      "imageUrl": "https://images.unsplash.com/photo-1615410690327-97f21f3b66c8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxmbG9vZCUyMGlsbHVzdHJhdGlvbnxlbnwwfHx8fDE3NTkzNzEyNjJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "flood illustration"
+    },
+    {
+      "id": "wildfire-module",
+      "description": "Dramatic image of a wildfire raging through a forest at dusk.",
+      "imageUrl": "https://images.unsplash.com/photo-1617917197067-5de504d8518e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx3aWxkZmlyZSUyMGZvcmVzdHxlbnwwfHx8fDE3NTkzMzg3MTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "wildfire forest"
+    },
+    {
+      "id": "risk-assessment",
+      "description": "A magnifying glass over a map, symbolizing risk assessment.",
+      "imageUrl": "https://images.unsplash.com/photo-1617480088906-60b89b36f305?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxyaXNrJTIwbWFwfGVufDB8fHx8MTc1OTM3MTI2MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "risk map"
+    },
+    {
+      "id": "emergency-plan",
+      "description": "A clipboard with a checklist, representing an emergency plan.",
+      "imageUrl": "https://images.unsplash.com/photo-1621669991114-eed3382a6ee1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxlbWVyZ2VuY3klMjBjaGVja2xpc3R8ZW58MHx8fHwxNzU5MzcxMjYxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "emergency checklist"
+    },
+    {
+      "id": "quiz-background",
+      "description": "Abstract background with question marks.",
+      "imageUrl": "https://images.unsplash.com/photo-1595411425732-e69c1abe2763?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMHBhdHRlcm58ZW58MHx8fHwxNzU5MzE1MjQ3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract pattern"
+    }
+  ]
 }

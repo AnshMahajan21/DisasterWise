@@ -1,0 +1,46 @@
+import RiskAssessmentForm from "./RiskAssessmentForm";
+import Image from "next/image";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Card, CardContent } from "@/components/ui/card";
+
+export const metadata = {
+  title: "Personalized Risk Assessment | ResilienceHub",
+};
+
+export default function RiskAssessmentPage() {
+  const pageImage = PlaceHolderImages.find((img) => img.id === "risk-assessment");
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <div className="grid lg:grid-cols-2 gap-12 items-center">
+        <div className="space-y-4">
+          <h1 className="text-4xl font-bold font-headline">Personalized Risk Assessment</h1>
+          <p className="text-lg text-foreground/80">
+            Understanding the specific risks in your area is the first step to effective preparation. Use our AI tool to get a tailored risk assessment based on your location.
+          </p>
+          <p className="text-muted-foreground">
+            This tool analyzes geographical and historical data to identify potential natural disasters like earthquakes, floods, wildfires, and more that may affect you.
+          </p>
+        </div>
+        {pageImage && (
+          <Card>
+            <CardContent className="p-2">
+              <Image
+                src={pageImage.imageUrl}
+                alt={pageImage.description}
+                data-ai-hint={pageImage.imageHint}
+                width={600}
+                height={400}
+                className="rounded-lg object-cover w-full h-full"
+              />
+            </CardContent>
+          </Card>
+        )}
+      </div>
+
+      <div className="mt-12">
+        <RiskAssessmentForm />
+      </div>
+    </div>
+  );
+}
