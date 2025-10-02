@@ -39,9 +39,10 @@ const formSchema = z.object({
 type AuthFormProps = {
   userType: 'student' | 'admin';
   isRegisterPage?: boolean;
+  titleOverride?: string;
 };
 
-export function AuthForm({ userType, isRegisterPage = false }: AuthFormProps) {
+export function AuthForm({ userType, isRegisterPage = false, titleOverride }: AuthFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const { firestore } = useFirebase();
@@ -113,7 +114,7 @@ export function AuthForm({ userType, isRegisterPage = false }: AuthFormProps) {
   }
 
   const userTypeDisplay = userType === 'admin' ? 'Teacher' : 'Student';
-  const title = isRegisterPage ? `Register as ${userTypeDisplay}` : `Login as ${userTypeDisplay}`;
+  const title = titleOverride ?? (isRegisterPage ? `Register as ${userTypeDisplay}` : `Login as ${userTypeDisplay}`);
   const description = isRegisterPage
     ? 'Create your account to get started.'
     : 'Enter your details to access your dashboard.';
