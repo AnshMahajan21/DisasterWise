@@ -107,7 +107,8 @@ export function AuthForm({ userType, isRegisterPage = false }: AuthFormProps) {
     }
   }
 
-  const title = isRegisterPage ? `Register as ${userType}` : `Login as ${userType}`;
+  const userTypeDisplay = userType === 'admin' ? 'Teacher' : 'Student';
+  const title = isRegisterPage ? `Register as ${userTypeDisplay}` : `Login as ${userTypeDisplay}`;
   const description = isRegisterPage
     ? 'Create your account to get started.'
     : 'Enter your details to access your dashboard.';

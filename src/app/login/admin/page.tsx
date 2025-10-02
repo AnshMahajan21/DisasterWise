@@ -1,7 +1,7 @@
 import { AuthForm } from '../AuthForm';
 
 export const metadata = {
-  title: 'Admin Login | Disaster wise',
+  title: 'Teacher Login | Disaster wise',
 };
 
 export default function AdminLoginPage() {
