@@ -10,10 +10,9 @@ import {
   CardContent,
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Waves, Activity, Lightbulb, Calendar, FileText, Wind, Mountain } from 'lucide-react';
+import { Waves, Activity, Calendar, FileText, Wind, Mountain } from 'lucide-react';
 import WelcomeHeader from './WelcomeHeader';
 import QuickStats from './QuickStats';
-import { QuickTips } from './QuickTips';
 import DrillsAndEventsCard from './DrillsAndEventsCard';
 import ResourcesCard from './ResourcesCard';
 import { cn } from '@/lib/utils';
@@ -135,7 +134,6 @@ export default function DashboardClient() {
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <QuickTips />
           <DrillsAndEventsCard />
           <ResourcesCard />
         </div>
