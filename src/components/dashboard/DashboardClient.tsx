@@ -103,6 +103,7 @@ export default function DashboardClient() {
                 module.slug === 'earthquakes' && 'bg-blue-100 dark:bg-blue-900/50 border-blue-400 dark:border-blue-700',
                 module.slug === 'floods' && 'bg-green-100 dark:bg-green-900/50 border-green-400 dark:border-green-700',
                 module.slug === 'heatwaves' && 'bg-peach-100 dark:bg-peach-900/50 border-peach-400 dark:border-peach-700',
+                module.slug === 'cyclones' && 'bg-sky-100 dark:bg-sky-900/50 border-sky-400 dark:border-sky-700',
                 module.slug === 'landslides' && 'bg-yellow-100 dark:bg-yellow-900/50 border-yellow-400 dark:border-yellow-700'
               )}>
                 <CardHeader className='pb-2'>
@@ -111,7 +112,7 @@ export default function DashboardClient() {
                            module.slug === 'earthquakes' && 'bg-blue-200 dark:bg-blue-800/50',
                             module.slug === 'floods' && 'bg-green-200 dark:bg-green-800/50',
                             module.slug === 'heatwaves' && 'bg-peach-200 dark:bg-peach-800/50',
-                            module.slug === 'cyclones' && 'bg-sky-100 dark:bg-sky-900/50',
+                            module.slug === 'cyclones' && 'bg-sky-200 dark:bg-sky-800/50',
                             module.slug === 'landslides' && 'bg-yellow-200 dark:bg-yellow-800/50'
                         )}>
                            <Icon className={cn("h-6 w-6", 
