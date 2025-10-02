@@ -100,20 +100,21 @@ export default function DashboardClient() {
             const status = getStatus(module.slug);
             return (
               <Card key={module.slug} className={cn("hover:shadow-lg transition-shadow",
-                module.slug === 'earthquakes' && 'bg-blue-100 dark:bg-blue-900/50 border-blue-400 dark:border-blue-700'
+                module.slug === 'earthquakes' && 'bg-blue-100 dark:bg-blue-900/50 border-blue-400 dark:border-blue-700',
+                module.slug === 'floods' && 'bg-green-100 dark:bg-green-900/50 border-green-400 dark:border-green-700'
               )}>
                 <CardHeader className='pb-2'>
                    <div className='flex items-center gap-3'>
                         <div className={cn("p-2 rounded-lg",
                            module.slug === 'earthquakes' && 'bg-blue-200 dark:bg-blue-800/50',
-                            module.slug === 'floods' && 'bg-teal-100 dark:bg-teal-900/50',
+                            module.slug === 'floods' && 'bg-green-200 dark:bg-green-800/50',
                             module.slug === 'heatwaves' && 'bg-peach-100 dark:bg-peach-900/50',
                             module.slug === 'cyclones' && 'bg-sky-100 dark:bg-sky-900/50',
                             module.slug === 'landslides' && 'bg-amber-100 dark:bg-amber-900/50'
                         )}>
                            <Icon className={cn("h-6 w-6", 
                            module.slug === 'earthquakes' && 'text-blue-600 dark:text-blue-300',
-                           module.slug === 'floods' && 'text-teal-600 dark:text-teal-400',
+                           module.slug === 'floods' && 'text-green-600 dark:text-green-400',
                             module.slug === 'heatwaves' && 'text-peach-600 dark:text-peach-400',
                             module.slug === 'cyclones' && 'text-sky-600 dark:text-sky-400',
                             module.slug === 'landslides' && 'text-amber-600 dark:text-amber-400'
