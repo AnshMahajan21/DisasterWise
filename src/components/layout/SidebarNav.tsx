@@ -109,14 +109,6 @@ export function SidebarNav() {
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
-           <SidebarMenuItem>
-            <SidebarMenuButton asChild isActive={pathname === '/login/admin'} tooltip={{children: 'Teacher Login'}}>
-              <a href="/login/admin">
-                <LogIn />
-                <span>Teacher Login</span>
-              </a>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
         </>
       )}
     </SidebarMenu>
