@@ -3,6 +3,8 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import { useFirebase } from '@/firebase';
 import { headers } from 'next/headers';
+import AlertNotifications from '@/components/dashboard/AlertNotifications';
+
 
 function getDisplayName(email: string | null | undefined): string {
   if (!email) return 'User';
@@ -19,6 +21,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col flex-1">
+       <AlertNotifications />
       <main className="flex-1">
         <div className="relative isolate pt-14">
           {heroImage && (
@@ -40,7 +43,7 @@ export default function Home() {
             <div className="mx-auto max-w-7xl px-6 lg:px-8">
               <div className="mx-auto max-w-2xl text-center">
                 <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-6xl font-headline">
-                  Welcome to ResilienceHub India
+                  Welcome to SafeCampus
                 </h1>
                 <p className="mt-6 text-lg leading-8 text-foreground/80">
                   Your journey to becoming prepared for any disaster starts here. Learn, practice, and plan for a safer future in India.

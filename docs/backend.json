@@ -4,7 +4,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
-      "description": "Represents a user of the ResilienceHub application.",
+      "description": "Represents a user of the SafeCampus application.",
       "properties": {
         "id": {
           "type": "string",
@@ -34,11 +34,8 @@
       },
       "required": [
         "id",
-        "firstName",
-        "lastName",
         "email",
-        "userType",
-        "location"
+        "userType"
       ]
     },
     "LearningModule": {
@@ -249,6 +246,33 @@
         "creationDate",
         "lastUpdated"
       ]
+    },
+    "Alert": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Alert",
+      "type": "object",
+      "description": "Represents an alert notification sent by an admin.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Alert entity."
+        },
+        "message": {
+          "type": "string",
+          "description": "The content of the alert message."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The time the alert was sent."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["info", "warning", "critical"],
+          "description": "The type of alert."
+        }
+      },
+      "required": ["id", "message", "timestamp", "type"]
     }
   },
   "auth": {
@@ -266,7 +290,7 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores user profile information.  Path-based ownership ensures that only the user (or an admin) can access their profile data.  Includes fields like 'firstName', 'lastName', 'email', 'userType', and 'location'.",
+          "description": "Stores user profile information. Path-based ownership ensures that only the user (or an admin) can access their profile data. Includes fields like 'firstName', 'lastName', 'email', 'userType', and 'location'.",
           "params": [
             {
               "name": "userId",
@@ -298,7 +322,7 @@
           "schema": {
             "$ref": "#/backend/entities/Quiz"
           },
-          "description": "Stores quizzes associated with learning modules.  Accessible to all users.",
+          "description": "Stores quizzes associated with learning modules. Accessible to all users.",
           "params": [
             {
               "name": "learningModuleId",
@@ -354,7 +378,7 @@
           "schema": {
             "$ref": "#/backend/entities/RiskAssessment"
           },
-          "description": "Stores risk assessment data for a user.  Path-based ownership ensures that only the user (or an admin) can access their risk assessment data.",
+          "description": "Stores risk assessment data for a user. Path-based ownership ensures that only the user (or an admin) can access their risk assessment data.",
           "params": [
             {
               "name": "userId",
@@ -386,7 +410,7 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "This document's existence confers admin privileges to the user.  The document itself can be empty.  Existence is checked in security rules.",
+          "description": "This document's existence confers admin privileges to the user. The document itself can be empty. Existence is checked in security rules.",
           "params": [
             {
               "name": "userId",
@@ -394,8 +418,24 @@
             }
           ]
         }
+      },
+       {
+        "path": "/alerts/{alertId}",
+        "definition": {
+          "entityName": "Alert",
+          "schema": {
+            "$ref": "#/backend/entities/Alert"
+          },
+          "description": "Stores global alert notifications sent by admins. Writable only by admins, readable by all authenticated users.",
+          "params": [
+            {
+              "name": "alertId",
+              "description": "The unique identifier for the alert."
+            }
+          ]
+        }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support the ResilienceHub application's core features, focusing on user-specific data, learning resources, and emergency information. Authorization Independence is achieved by structuring user-related data under their respective user IDs, eliminating the need for `get()` calls in security rules to verify ownership. For collaborative data (if any), membership maps would be denormalized into subcollections. Structural Segregation ensures that collections contain documents with similar security requirements, enabling secure `list` operations (QAPs). Admin users are handled using existence checks in a dedicated collection.\n\nThe structure also supports the user stories of the app: \n\n*   Learning Modules: Modules are stored globally and accessible to all users.\n*   Self-Assessment Quizzes: Quizzes are associated with learning modules via the `learningModuleId` and similarly are stored globally and accessible to all users.\n*   Emergency Resource Directory: Resources are stored globally and accessible to all users.\n*   Progress Tracking: Progress is tracked per user per module/quiz and stored under the user's ID, ensuring only the user can access their own progress.\n*   Personalized Risk Assessment: Risk assessments are stored under the user's ID, guaranteeing only the user and admins can access this data.\n*   Emergency Plan Generator: Emergency plans are stored under the user's ID, so that only they and admins can access the data."
+    "reasoning": "The Firestore structure is designed to support the SafeCampus application's core features, focusing on user-specific data, learning resources, and emergency information. Authorization Independence is achieved by structuring user-related data under their respective user IDs, eliminating the need for `get()` calls in security rules to verify ownership. For collaborative data (if any), membership maps would be denormalized into subcollections. Structural Segregation ensures that collections contain documents with similar security requirements, enabling secure `list` operations (QAPs). Admin users are handled using existence checks in a dedicated collection.\n\nThe structure also supports the user stories of the app: \n\n*   Learning Modules: Modules are stored globally and accessible to all users.\n*   Self-Assessment Quizzes: Quizzes are associated with learning modules via the `learningModuleId` and similarly are stored globally and accessible to all users.\n*   Emergency Resource Directory: Resources are stored globally and accessible to all users.\n*   Progress Tracking: Progress is tracked per user per module/quiz and stored under the user's ID, ensuring only the user can access their own progress.\n*   Personalized Risk Assessment: Risk assessments are stored under the user's ID, guaranteeing only the user and admins can access this data.\n*   Emergency Plan Generator: Emergency plans are stored under the user's ID, so that only they and admins can access the data.\n*   Alerts: A global `alerts` collection is added. Only admins can write to it, but all authenticated users can read from it to receive notifications."
   }
 }

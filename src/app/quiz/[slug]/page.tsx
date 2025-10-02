@@ -16,7 +16,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const module = modules.find((m) => m.slug === params.slug);
   return {
-    title: `${module?.title || "Quiz"} | ResilienceHub`,
+    title: `${module?.title || "Quiz"} | SafeCampus`,
   };
 }
 

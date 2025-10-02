@@ -9,15 +9,17 @@ import {
   ShieldCheck,
   User,
   LogOut,
-  LogIn
+  LogIn,
+  Megaphone
 } from 'lucide-react';
 import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
-import { useFirebase } from '@/firebase';
+import { useFirebase, useUser, useDoc, useMemoFirebase } from '@/firebase';
 import { getAuth, signOut } from 'firebase/auth';
+import { doc } from 'firebase/firestore';
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -29,12 +31,21 @@ const navItems = [
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const { user, isUserLoading } = useFirebase();
+  const { user, isUserLoading } = useUser();
+  const { firestore } = useFirebase();
+
+  const userDocRef = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [user, firestore]);
+  const { data: userProfile } = useDoc(userDocRef);
 
   const handleLogout = async () => {
     const auth = getAuth();
     await signOut(auth);
   };
+
+  const isAdmin = userProfile?.userType === 'admin';
 
   return (
     <SidebarMenu>
@@ -52,6 +63,22 @@ export function SidebarNav() {
           </SidebarMenuButton>
         </SidebarMenuItem>
       ))}
+
+      {isAdmin && (
+         <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname === '/admin/dashboard'}
+              tooltip={{ children: 'Admin Dashboard' }}
+            >
+              <a href="/admin/dashboard">
+                <Megaphone />
+                <span>Admin Dashboard</span>
+              </a>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+      )}
+
       <div className="mt-auto" />
       {isUserLoading ? (
         <></>

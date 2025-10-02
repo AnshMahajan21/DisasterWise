@@ -18,7 +18,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarHeader>
           <div className="flex items-center gap-2">
             <Shield className="w-8 h-8 text-primary" />
-            <h1 className="text-2xl font-bold font-headline">ResilienceHub</h1>
+            <h1 className="text-2xl font-bold font-headline">SafeCampus</h1>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -30,7 +30,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarTrigger />
           <div className="flex items-center gap-2">
             <Shield className="w-6 h-6 text-primary" />
-            <h1 className="text-xl font-bold font-headline">ResilienceHub</h1>
+            <h1 className="text-xl font-bold font-headline">SafeCampus</h1>
           </div>
         </header>
         <div className="flex-1 overflow-y-auto">{children}</div>

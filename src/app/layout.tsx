@@ -5,7 +5,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
-  title: 'ResilienceHub',
+  title: 'SafeCampus',
   description: 'An interactive educational app for disaster preparedness and response for students in India.',
 };
 

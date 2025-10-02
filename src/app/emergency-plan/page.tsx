@@ -4,7 +4,7 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Card, CardContent } from "@/components/ui/card";
 
 export const metadata = {
-  title: "Emergency Plan Generator | ResilienceHub",
+  title: "Emergency Plan Generator | SafeCampus",
 };
 
 export default function EmergencyPlanPage() {

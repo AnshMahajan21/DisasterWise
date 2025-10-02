@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props) {
   }
 
   return {
-    title: `${module.title} | ResilienceHub`,
+    title: `${module.title} | SafeCampus`,
     description: module.description,
   };
 }
