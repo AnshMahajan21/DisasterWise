@@ -28,8 +28,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Loader2, Route, ShieldAlert, Package } from "lucide-react";
+import { Loader2, Route, ShieldAlert, Package, MapIcon } from "lucide-react";
 import { generateEmergencyPlan, type EmergencyPlanOutput } from "@/ai/flows/emergency-plan-generator";
+import Image from "next/image";
 
 const formSchema = z.object({
   location: z.string().min(2, "Location is required."),
@@ -127,7 +128,7 @@ export default function EmergencyPlanForm() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Accordion type="single" collapsible defaultValue="item-1">
+            <Accordion type="single" collapsible defaultValue="item-1" className="mb-6">
               <AccordionItem value="item-1">
                 <AccordionTrigger>
                   <div className="flex items-center gap-2">
@@ -162,6 +163,23 @@ export default function EmergencyPlanForm() {
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
+
+            <div className="space-y-4">
+                 <h3 className="text-lg font-semibold flex items-center gap-2">
+                    <MapIcon className="h-5 w-5 text-primary" />
+                    Evacuation Map
+                </h3>
+                 <p className="text-sm text-muted-foreground">This is a sample map based on your location. Always follow routes recommended by local authorities during an actual emergency.</p>
+                <div className="aspect-video w-full relative rounded-lg overflow-hidden border">
+                     <Image
+                        src={`https://picsum.photos/seed/${plan.location.replace(/[^a-zA-Z0-9]/g, '')}/800/450`}
+                        alt="Evacuation Map"
+                        data-ai-hint={plan.mapQuery}
+                        fill
+                        className="object-cover"
+                    />
+                </div>
+            </div>
           </CardContent>
         </Card>
       )}
