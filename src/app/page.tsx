@@ -1,19 +1,13 @@
 import DashboardClient from '@/components/dashboard/DashboardClient';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
-import Image from 'next/image';
 import { headers } from 'next/headers';
 import AlertNotifications from '@/components/dashboard/AlertNotifications';
-import { Card, CardContent } from '@/components/ui/card';
-
 
 function getDisplayName(email: string | null | undefined): string {
   if (!email) return 'User';
   return email.split('@')[0];
 }
 
-
 export default function Home() {
-  const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-home');
   // We are cheating here to get user info on the server.
   // In a real app, you'd have a proper session management or pass this info differently.
   const userEmail = headers().get('x-user-email');
@@ -45,22 +39,6 @@ export default function Home() {
                   </a>
                 </div>
               </div>
-              {heroImage && (
-                 <div className="mt-16 flow-root sm:mt-24">
-                   <Card className="shadow-2xl">
-                    <CardContent className="p-2 border-black border-4 rounded-xl">
-                      <Image
-                        src={heroImage.imageUrl}
-                        alt={heroImage.description}
-                        data-ai-hint={heroImage.imageHint}
-                        width={2432}
-                        height={1442}
-                        className="rounded-lg"
-                      />
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
             </div>
           </div>
         </div>
