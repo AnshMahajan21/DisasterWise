@@ -28,6 +28,7 @@ import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, Au
 import { doc } from 'firebase/firestore';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
@@ -124,7 +125,10 @@ export function AuthForm({ userType, isRegisterPage = false }: AuthFormProps) {
         <div className="flex justify-center items-center mb-4">
             {isRegisterPage ? <UserPlus className="h-10 w-10 text-primary"/> : <LogIn className="h-10 w-10 text-primary" />}
         </div>
-        <CardTitle className="text-2xl font-bold font-headline">{title}</CardTitle>
+        <CardTitle className={cn(
+          "text-2xl font-bold font-headline",
+          !isRegisterPage && userType === 'student' && "text-primary"
+        )}>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
