@@ -17,7 +17,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 
 export const metadata = {
-  title: 'Emergency Resources | SafeCampus',
+  title: 'Emergency Resources | SafeCamp Bharat',
 };
 
 export default function ResourcesPage() {

@@ -43,10 +43,10 @@ export default function Home() {
             <div className="mx-auto max-w-7xl px-6 lg:px-8">
               <div className="mx-auto max-w-2xl text-center">
                 <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-6xl font-headline">
-                  Welcome to SafeCampus
+                  Welcome to SafeCamp Bharat
                 </h1>
                 <p className="mt-6 text-lg leading-8 text-foreground/80">
-                  Your journey to becoming prepared for any disaster starts here. Learn, practice, and plan for a safer future in India.
+                 Har Shiksha Sthal, Surakshit Bharat. Your journey to becoming prepared for any disaster starts here. Learn, practice, and plan for a safer future in India.
                 </p>
                 <div className="mt-10 flex items-center justify-center gap-x-6">
                   <a

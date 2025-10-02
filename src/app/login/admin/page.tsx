@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export const metadata = {
-  title: 'Admin Login | SafeCampus',
+  title: 'Admin Login | SafeCamp Bharat',
 };
 
 export default function AdminLoginPage() {

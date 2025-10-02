@@ -13,7 +13,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
 export const metadata = {
-  title: "Learning Modules | SafeCampus"
+  title: "Learning Modules | SafeCamp Bharat"
 }
 
 export default function ModulesPage() {

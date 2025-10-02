@@ -5,8 +5,8 @@ import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
-  title: 'SafeCampus',
-  description: 'An interactive educational app for disaster preparedness and response for students in India.',
+  title: 'SafeCamp Bharat',
+  description: 'An interactive educational app for disaster preparedness and response for students in India. Har Shiksha Sthal, Surakshit Bharat.',
 };
 
 export default function RootLayout({
