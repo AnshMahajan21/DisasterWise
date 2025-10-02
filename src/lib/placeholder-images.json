@@ -25,6 +25,18 @@
       "imageHint": "heatwave cracked earth"
     },
     {
+      "id": "cyclone-module",
+      "description": "A dramatic satellite view of a powerful cyclone swirling over the ocean.",
+      "imageUrl": "https://images.unsplash.com/photo-1621204099449-ac3c2a07c1b8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjeWNsb25lfGVufDB8fHx8fDE3NTk2MjU4MjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cyclone satellite"
+    },
+    {
+      "id": "landslide-module",
+      "description": "A steep, muddy hillside after a landslide, showing the destructive power of moving earth.",
+      "imageUrl": "https://images.unsplash.com/photo-1610212588233-333333333333?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxsYW5kc2xpZGV8ZW58MHx8fHx8MTc1OTYyNTgyMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "landslide mud"
+    },
+    {
       "id": "risk-assessment",
       "description": "A magnifying glass over a map of India, symbolizing risk assessment.",
       "imageUrl": "https://images.unsplash.com/photo-1617480088906-60b89b3b305?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxyaXNrJTIwbWFwfGVufDB8fHx8fDE3NTkzNzEyNjF8MA&ixlib=rb-4.1.0&q=80&w=1080",

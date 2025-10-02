@@ -10,12 +10,13 @@ import {
   CardContent,
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Waves, Activity, Lightbulb, Calendar, FileText } from 'lucide-react';
+import { Waves, Activity, Lightbulb, Calendar, FileText, Wind, Mountain } from 'lucide-react';
 import WelcomeHeader from './WelcomeHeader';
 import QuickStats from './QuickStats';
 import { QuickTips } from './QuickTips';
 import DrillsAndEventsCard from './DrillsAndEventsCard';
 import ResourcesCard from './ResourcesCard';
+import { cn } from '@/lib/utils';
 
 function EarthquakeIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -70,6 +71,8 @@ const moduleIcons: { [key: string]: React.ElementType } = {
   earthquakes: EarthquakeIcon,
   floods: Waves,
   heatwaves: HeatwaveIcon,
+  cyclones: Wind,
+  landslides: Mountain,
 };
 
 export default function DashboardClient() {
@@ -89,8 +92,10 @@ export default function DashboardClient() {
       <WelcomeHeader />
       
       <div className="space-y-4">
-        <h2 className="text-2xl font-bold font-headline tracking-tight">Your Progress</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <h2 className="text-2xl font-bold font-headline tracking-tight">
+          Emergency Quick Tips and <span className="text-destructive">Learning</span>
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
           {modules.map((module) => {
             const Icon = moduleIcons[module.slug] || Activity;
             const status = getStatus(module.slug);
@@ -98,8 +103,20 @@ export default function DashboardClient() {
               <Card key={module.slug} className="hover:shadow-lg transition-shadow">
                 <CardHeader className='pb-2'>
                    <div className='flex items-center gap-3'>
-                        <div className="bg-blue-100 dark:bg-blue-900/50 p-2 rounded-lg">
-                           <Icon className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                        <div className={cn("p-2 rounded-lg",
+                           module.slug === 'earthquakes' && 'bg-blue-100 dark:bg-blue-900/50',
+                            module.slug === 'floods' && 'bg-teal-100 dark:bg-teal-900/50',
+                            module.slug === 'heatwaves' && 'bg-peach-100 dark:bg-peach-900/50',
+                            module.slug === 'cyclones' && 'bg-sky-100 dark:bg-sky-900/50',
+                            module.slug === 'landslides' && 'bg-amber-100 dark:bg-amber-900/50'
+                        )}>
+                           <Icon className={cn("h-6 w-6", 
+                           module.slug === 'earthquakes' && 'text-blue-600 dark:text-blue-400',
+                           module.slug === 'floods' && 'text-teal-600 dark:text-teal-400',
+                            module.slug === 'heatwaves' && 'text-peach-600 dark:text-peach-400',
+                            module.slug === 'cyclones' && 'text-sky-600 dark:text-sky-400',
+                            module.slug === 'landslides' && 'text-amber-600 dark:text-amber-400'
+                           )} />
                         </div>
                         <CardTitle className="text-lg font-semibold">{module.title}</CardTitle>
                    </div>

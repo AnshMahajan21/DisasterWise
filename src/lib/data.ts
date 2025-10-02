@@ -79,6 +79,58 @@ export const modules: Module[] = [
       ],
     },
   },
+  {
+    slug: 'cyclones',
+    title: 'Cyclone Survival Guide',
+    description: 'Essential guide to surviving tropical cyclones common to India\'s coastal regions.',
+    image: 'cyclone-module',
+    content: {
+      before: [
+        "Follow weather updates from IMD. Board up windows or apply storm shutters.",
+        "Secure loose objects outside that could become projectiles, like garden furniture and pots.",
+        "Ensure your vehicle's fuel tank is full in case you need to evacuate.",
+        "Charge all your electronic devices and power banks.",
+      ],
+      during: [
+        "Stay indoors, away from windows and doors. The 'eye' of the storm may be calm, but it's followed by more strong winds.",
+        "Take shelter in the strongest part of the house, like an internal hallway or small room with no windows.",
+        "Do not go outside until authorities declare it is safe.",
+        "Unplug all electrical appliances to prevent damage from power surges.",
+      ],
+      after: [
+        "Beware of fallen power lines, snakes, and damaged infrastructure.",
+        "Do not consume tap water until it has been declared safe. Use stored water or boil it.",
+        "Help in community clean-up efforts if you are able and it's safe to do so.",
+        "Listen to official announcements for information on relief and assistance.",
+      ],
+    },
+  },
+  {
+    slug: 'landslides',
+    title: 'Landslide Safety',
+    description: 'Learn to recognize landslide risks in hilly regions of India and what to do to stay safe.',
+    image: 'landslide-module',
+    content: {
+      before: [
+        "Be aware of your surroundings. Look for warning signs like cracks in hillsides, leaning trees, or unusual sounds like rumbling.",
+        "Have an evacuation plan and know the safest routes away from your home.",
+        "If you live in a high-risk area, consult a geotechnical expert for an evaluation of your property.",
+        "Plant ground cover on slopes and build retaining walls to help stabilize the land.",
+      ],
+      during: [
+        "If you suspect a landslide is imminent, evacuate immediately. Do not wait for official warnings.",
+        "Move to the highest floor of your house if you cannot evacuate.",
+        "If caught outdoors, move to higher ground away from the path of the debris flow.",
+        "Curl into a tight ball and protect your head if escape is not possible.",
+      ],
+      after: [
+        "Stay away from the slide area. There may be a danger of additional slides.",
+        "Check for injured or trapped persons near the slide, without entering the direct slide area.",
+        "Report any broken utility lines to the appropriate authorities.",
+        "Replant damaged ground as soon as possible since the danger of flash flooding is high after a landslide.",
+      ],
+    },
+  }
 ];
 
 export const quizzes: Quiz = {
@@ -142,6 +194,46 @@ export const quizzes: Quiz = {
       explanation: "Heatstroke is a medical emergency. Unlike heat exhaustion, the body's temperature control system fails, and sweating may stop. The person may become confused or unconscious."
     }
   ],
+  cyclones: [
+    {
+        question: "What does the 'eye' of a cyclone signify?",
+        options: ["The storm is over", "A brief period of calm before the other side of the storm hits", "The weakest part of the cyclone", "A good time to go outside"],
+        correctAnswer: "A brief period of calm before the other side of the storm hits",
+        explanation: "The eye is a calm center, but it's surrounded by the eyewall, which has the storm's strongest winds. The danger is not over when the eye passes."
+    },
+    {
+        question: "Why should you secure loose objects outside your house before a cyclone?",
+        options: ["To keep them dry", "To prevent them from being stolen", "They can become dangerous flying projectiles in strong winds", "To make the garden look tidy"],
+        correctAnswer: "They can become dangerous flying projectiles in strong winds",
+        explanation: "Winds in a cyclone can turn everyday objects into deadly missiles, causing significant damage and injury."
+    },
+    {
+        question: "If you are asked to evacuate before a cyclone, what should you do?",
+        options: ["Wait and see if the storm gets worse", "Ignore the warning as they are often false alarms", "Evacuate immediately to a designated shelter", "Stay home to protect your property"],
+        correctAnswer: "Evacuate immediately to a designated shelter",
+        explanation: "Evacuation orders are given to protect lives. It's critical to follow them without delay for your safety."
+    }
+  ],
+  landslides: [
+      {
+          question: "Which of these is a common warning sign of a potential landslide?",
+          options: ["A clear, sunny day", "Birds flying in a V-formation", "New cracks appearing in plaster, tile, or foundations", "A sudden increase in wind speed"],
+          correctAnswer: "New cracks appearing in plaster, tile, or foundations",
+          explanation: "Ground movement from an impending landslide often causes structural stress, leading to visible cracks in buildings."
+      },
+      {
+          question: "If you are inside a building during a landslide, what is the safest action?",
+          options: ["Run outside towards the landslide", "Go to the basement", "Move to the highest floor of the building", "Stay near windows to see what's happening"],
+          correctAnswer: "Move to the highest floor of the building",
+          explanation: "Moving to a higher level can put you above the path of the debris flow, increasing your chances of survival."
+      },
+      {
+          question: "After a landslide, why is it important to stay away from the slide area?",
+          options: ["The area is considered a protected site", "There is a risk of additional slides", "It is reserved for scientists to study", "The ground is too muddy"],
+          correctAnswer: "There is a risk of additional slides",
+          explanation: "The initial landslide can destabilize the surrounding area, making further landslides more likely and posing an ongoing threat."
+      }
+  ]
 };
 
 export const resources: Resource[] = [
