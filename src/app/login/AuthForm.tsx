@@ -97,7 +97,7 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
       let description = "An unexpected error occurred. Please try again.";
       if (error.code === AuthErrorCodes.EMAIL_EXISTS) {
         description = "This email is already in use. Please log in or use a different email.";
-      } else if (error.code === AuthErrorCodes.INVALID_LOGIN_CREDENTIALS) {
+      } else if (error.code === AuthErrorCodes.INVALID_LOGIN_CREDENTIALS || error.code === 'auth/invalid-credential') {
         description = "Invalid email or password. Please check your details and try again.";
       } else if (error.code === AuthErrorCodes.WEAK_PASSWORD) {
         description = "The password is too weak. Please use at least 6 characters."
