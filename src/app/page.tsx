@@ -1,7 +1,6 @@
 import DashboardClient from '@/components/dashboard/DashboardClient';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
-import { useFirebase } from '@/firebase';
 import { headers } from 'next/headers';
 import AlertNotifications from '@/components/dashboard/AlertNotifications';
 
@@ -43,7 +42,7 @@ export default function Home() {
             <div className="mx-auto max-w-7xl px-6 lg:px-8">
               <div className="mx-auto max-w-2xl text-center">
                 <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-6xl font-headline">
-                  Welcome to SafeCamp Bharat
+                  Welcome to SafeCampus
                 </h1>
                 <p className="mt-6 text-lg leading-8 text-foreground/80">
                  Har Shiksha Sthal, Surakshit Bharat. Your journey to becoming prepared for any disaster starts here. Learn, practice, and plan for a safer future in India.

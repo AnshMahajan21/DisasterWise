@@ -2,14 +2,14 @@
   "placeholderImages": [
     {
       "id": "hero-home",
-      "description": "A person stands on a cliff overlooking a valley with a map, symbolizing planning and preparedness.",
-      "imageUrl": "https://images.unsplash.com/photo-1752392185223-c1d5d5f1d7af?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwcmVwYXJlZG5lc3MlMjBwbGFubmluZ3xlbnwwfHx8fDE3NTkzNzEyNjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "preparedness planning"
+      "description": "Students walking on a university campus in India, representing a safe and vibrant learning environment.",
+      "imageUrl": "https://images.unsplash.com/photo-1620146930925-a46c57d39943?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageHint": "indian campus"
     },
     {
       "id": "earthquake-module",
       "description": "Stylized illustration of seismic waves moving through city buildings during an earthquake.",
-      "imageUrl": "https://images.unsplash.com/photo-1710022115470-9a6c05ce5a28?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxlYXJ0aHF1YWtlJTIwaWxsdXN0cmF0aW9ufGVufDB8fHx8MTc1OTM3MTI2MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1710022115470-9a6c05ce5a28?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxlYXJ0aHF1YWtlJTIwaWxsdXN0cmF0aW9ufGVufDB8fHx8fDE3NTkzNzEyNjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "earthquake illustration"
     },
     {
@@ -27,7 +27,7 @@
     {
       "id": "risk-assessment",
       "description": "A magnifying glass over a map of India, symbolizing risk assessment.",
-      "imageUrl": "https://images.unsplash.com/photo-1617480088906-60b89b36f305?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxyaXNrJTIwbWFwfGVufDB8fHx8MTc1OTM3MTI2MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1617480088906-60b89b36f305?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxyaXNrJTIwbWFwfGVufDB8fHx8fDE3NTkzNzEyNjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "risk map India"
     },
     {

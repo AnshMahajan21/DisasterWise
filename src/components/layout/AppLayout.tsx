@@ -19,7 +19,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2">
             <Logo className="w-8 h-8" />
             <div>
-              <h1 className="text-2xl font-bold font-headline">SafeCamp Bharat</h1>
+              <h1 className="text-2xl font-bold font-headline">SafeCampus</h1>
               <p className="text-xs text-muted-foreground">Har Shiksha Sthal, Surakshit Bharat.</p>
             </div>
           </div>
@@ -33,7 +33,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarTrigger />
           <div className="flex items-center gap-2">
             <Logo className="w-6 h-6" />
-            <h1 className="text-xl font-bold font-headline">SafeCamp Bharat</h1>
+            <h1 className="text-xl font-bold font-headline">SafeCampus</h1>
           </div>
         </header>
         <div className="flex-1 overflow-y-auto">{children}</div>
