@@ -22,6 +22,15 @@ export default {
         code: ['monospace'],
       },
       colors: {
+        peach: {
+          '100': 'hsl(var(--peach-100))',
+          '200': 'hsl(var(--peach-200))',
+          '400': 'hsl(var(--peach-400))',
+          '600': 'hsl(var(--peach-600))',
+          '700': 'hsl(var(--peach-700))',
+          '800': 'hsl(var(--peach-800))',
+          '900': 'hsl(var(--peach-900))',
+        },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
