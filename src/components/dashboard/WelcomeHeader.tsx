@@ -1,5 +1,8 @@
 "use client";
 
+import { useFirebase, useDoc, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
+
 function WelcomeIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
@@ -34,6 +37,29 @@ function WelcomeIcon(props: React.SVGProps<SVGSVGElement>) {
 
 
 export default function WelcomeHeader() {
+  const { user, firestore, isUserLoading } = useFirebase();
+
+  const userDocRef = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [user, firestore]);
+  
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc(userDocRef);
+
+  const getWelcomeMessage = () => {
+    if (isUserLoading || isProfileLoading) {
+      return "Welcome to Disaster Wise";
+    }
+    if (userProfile && userProfile.firstName) {
+      const userType = userProfile.userType === 'admin' ? 'Teacher' : 'Student';
+      return `Welcome, ${userType} ${userProfile.firstName}!`;
+    }
+    if (user) {
+      return `Welcome, ${userProfile?.userType === 'admin' ? 'Teacher' : 'Student'}!`;
+    }
+    return "Welcome to Disaster Wise";
+  }
+
   return (
     <div className="bg-white dark:bg-card rounded-lg shadow-sm p-8 flex items-center gap-8">
        <div className="hidden sm:block">
@@ -41,7 +67,7 @@ export default function WelcomeHeader() {
         </div>
       <div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground font-headline">
-          Welcome to Disaster Wise
+          {getWelcomeMessage()}
         </h1>
         <p className="mt-2 text-lg text-foreground/70">
           Stay informed, stay safe. Your journey to becoming prepared for any disaster starts here. Learn, practice, and plan for a safer future.
