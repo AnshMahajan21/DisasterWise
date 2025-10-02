@@ -23,9 +23,9 @@ import {
 } from "@/components/ui/card";
 import { Loader2, LogIn, UserPlus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useFirebase, setDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
+import { useFirebase, setDocumentNonBlocking } from '@/firebase';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, AuthErrorCodes } from "firebase/auth";
-import { doc, collection, serverTimestamp } from 'firebase/firestore';
+import { doc, serverTimestamp } from 'firebase/firestore';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -83,7 +83,7 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
           title: "Registration Successful",
           description: "You have been successfully registered.",
         });
-        router.push('/');
+        router.push(userType === 'admin' ? '/admin/dashboard' : '/');
       } else {
         await signInWithEmailAndPassword(auth, email, password);
         toast({
@@ -93,7 +93,6 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
         router.push(userType === 'admin' ? '/admin/dashboard' : '/');
       }
     } catch (error: any) {
-      console.error(error.code, error.message);
       let description = "An unexpected error occurred. Please try again.";
       if (error.code === AuthErrorCodes.EMAIL_EXISTS) {
         description = "This email is already in use. Please log in or use a different email.";
@@ -101,6 +100,8 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
         description = "Invalid email or password. Please check your details and try again.";
       } else if (error.code === AuthErrorCodes.WEAK_PASSWORD) {
         description = "The password is too weak. Please use at least 6 characters."
+      } else {
+        console.error("Authentication error:", error.code, error.message);
       }
 
       toast({
