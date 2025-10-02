@@ -3,6 +3,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import { headers } from 'next/headers';
 import AlertNotifications from '@/components/dashboard/AlertNotifications';
+import { Card, CardContent } from '@/components/ui/card';
 
 
 function getDisplayName(email: string | null | undefined): string {
@@ -46,16 +47,18 @@ export default function Home() {
               </div>
               {heroImage && (
                  <div className="mt-16 flow-root sm:mt-24">
-                  <div className="-m-2 rounded-xl bg-gray-900/5 p-2 ring-1 ring-inset ring-black lg:-m-4 lg:rounded-2xl lg:p-4">
-                    <Image
-                      src={heroImage.imageUrl}
-                      alt={heroImage.description}
-                      data-ai-hint={heroImage.imageHint}
-                      width={2432}
-                      height={1442}
-                      className="rounded-md shadow-2xl ring-1 ring-gray-900/10"
-                    />
-                  </div>
+                   <Card className="shadow-2xl">
+                    <CardContent className="p-2 border-black border-4 rounded-xl">
+                      <Image
+                        src={heroImage.imageUrl}
+                        alt={heroImage.description}
+                        data-ai-hint={heroImage.imageHint}
+                        width={2432}
+                        height={1442}
+                        className="rounded-lg"
+                      />
+                    </CardContent>
+                  </Card>
                 </div>
               )}
             </div>
