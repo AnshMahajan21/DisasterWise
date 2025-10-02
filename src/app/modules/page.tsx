@@ -18,7 +18,7 @@ export const metadata = {
 
 export default function ModulesPage() {
   return (
-    <div className="min-h-screen bg-blue-50 dark:bg-blue-900/10">
+    <div className="min-h-screen bg-blue-100 dark:bg-blue-900/10">
       <div className="container mx-auto px-4 py-12">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl font-headline">
