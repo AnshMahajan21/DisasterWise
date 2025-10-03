@@ -9,31 +9,31 @@
     {
       "id": "earthquake-module",
       "description": "Stylized illustration of seismic waves moving through city buildings during an earthquake.",
-      "imageUrl": "https://images.unsplash.com/photo-1710022115470-9a6c05ce5a28?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxlYXJ0aHF1YWtlJTIwaWxsdXN0cmF0aW9ufGVufDB8fHx8fDE3NTkzNzEyNjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1677233860259-ce1a8e0f8498?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8ZWFydGhxdWFrZXxlbnwwfHwwfHx8MA%3D%3D",
       "imageHint": "earthquake illustration"
     },
     {
       "id": "flood-module",
       "description": "Illustration of a house partially submerged in floodwaters, with a rescue boat nearby.",
-      "imageUrl": "https://images.unsplash.com/photo-1615410690327-97f21f3b66c8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxmbG9vZCUyMGlsbHVzdHJhdGlvbnxlbnwwfHx8fDE3NTkzNzEyNjJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1604275689235-fdc521556c16?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8Zmxvb2RlZHxlbnwwfHwwfHx8MA%3D%3D",
       "imageHint": "flood illustration"
     },
     {
       "id": "heatwave-module",
       "description": "A parched, cracked earth landscape under a blazing sun, representing a heatwave.",
-      "imageUrl": "https://images.unsplash.com/photo-1593452399945-827056093a54?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageUrl": "https://media.istockphoto.com/id/2022583362/photo/los-angeles-california-morning-fiery-sunburst.webp?b=1&s=612x612&w=0&k=20&c=0JmPxqAhR6oQ_a0x3YQSqldSGTgE1WHJwA_kcYNoQBw=",
       "imageHint": "heatwave cracked earth"
     },
     {
       "id": "cyclone-module",
       "description": "A dramatic satellite view of a powerful cyclone swirling over the ocean.",
-      "imageUrl": "https://images.unsplash.com/photo-1621204099449-ac3c2a07c1b8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjeWNsb25lfGVufDB8fHx8fDE3NTk2MjU4MjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://plus.unsplash.com/premium_photo-1727537538673-07a31d71efe3?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8Y3ljbG9uZXxlbnwwfHwwfHx8MA%3D%3D",
       "imageHint": "cyclone satellite"
     },
     {
       "id": "landslide-module",
       "description": "A steep, muddy hillside after a landslide, showing the destructive power of moving earth.",
-      "imageUrl": "https://images.unsplash.com/photo-1610212588233-333333333333?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxsYW5kc2xpZGV8ZW58MHx8fHx8MTc1OTYyNTgyMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1611932846203-c4c9e2e825a8?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bGFuZHNsaWRlfGVufDB8fDB8fHww",
       "imageHint": "landslide mud"
     },
     {
