@@ -18,7 +18,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2">
-            <Logo className="w-8 h-8" />
+            <Logo className="w-10 h-10" />
             <div>
               <h1 className="text-2xl font-bold font-headline">Disaster wise</h1>
               <p className="text-xs text-muted-foreground">Stay informed, stay safe.</p>
@@ -34,7 +34,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 lg:hidden">
           <SidebarTrigger />
           <div className="flex items-center gap-2">
-            <Logo className="w-6 h-6" />
+            <Logo className="w-8 h-8" />
             <h1 className="text-xl font-bold font-headline">Disaster wise</h1>
           </div>
         </header>

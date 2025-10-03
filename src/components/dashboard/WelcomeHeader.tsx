@@ -31,7 +31,7 @@ export default function WelcomeHeader() {
   return (
     <div className="bg-white dark:bg-card rounded-lg shadow-sm p-8 flex items-center gap-8">
        <div className="hidden sm:block">
-            <Logo className="w-20 h-20" />
+            <Logo className="w-24 h-24" />
         </div>
       <div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground font-headline">
