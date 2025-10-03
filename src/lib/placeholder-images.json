@@ -1,6 +1,12 @@
 {
   "placeholderImages": [
     {
+      "id": "app-logo",
+      "description": "The official logo for the Disaster Wise application.",
+      "imageUrl": "https://i.imgur.com/gCqJ03H.png",
+      "imageHint": "app logo"
+    },
+    {
       "id": "hero-home",
       "description": "Graphic for Emergency Preparedness & Disaster Management for SafeCampus",
       "imageUrl": "https://i.imgur.com/3l6n55H.png",
