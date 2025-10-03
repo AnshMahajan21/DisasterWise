@@ -2,39 +2,7 @@
 
 import { useFirebase, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
-
-function WelcomeIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      {...props}
-      width="80"
-      height="80"
-      viewBox="0 0 80 80"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        d="M66.6667 15.625L40 5L13.3333 15.625V30.4167C13.3333 50.8333 24.5833 63.3333 40 75C55.4167 63.3333 66.6667 50.8333 66.6667 30.4167V15.625Z"
-        className="fill-blue-500"
-      />
-      <path
-        d="M35 45L55 25"
-        stroke="white"
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M25 35L35 45"
-        stroke="white"
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
+import { Logo } from "@/components/layout/Logo";
 
 export default function WelcomeHeader() {
   const { user, firestore, isUserLoading } = useFirebase();
@@ -63,7 +31,7 @@ export default function WelcomeHeader() {
   return (
     <div className="bg-white dark:bg-card rounded-lg shadow-sm p-8 flex items-center gap-8">
        <div className="hidden sm:block">
-            <WelcomeIcon />
+            <Logo className="w-20 h-20" />
         </div>
       <div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground font-headline">
