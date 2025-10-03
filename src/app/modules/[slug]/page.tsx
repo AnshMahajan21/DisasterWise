@@ -64,7 +64,7 @@ export default function ModulePage({ params }: Props) {
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-4xl mx-auto">
         <Card className="overflow-hidden">
-          {moduleImage && (
+          {moduleImage && !module.videoUrl && (
             <div className="relative h-64 w-full">
               <Image
                 src={moduleImage.imageUrl}
@@ -74,6 +74,18 @@ export default function ModulePage({ params }: Props) {
                 className="object-cover"
               />
               <div className="absolute inset-0 bg-black/30" />
+            </div>
+          )}
+          {module.videoUrl && (
+            <div className="aspect-video w-full">
+              <iframe
+                className="w-full h-full"
+                src={module.videoUrl}
+                title="YouTube video player"
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              ></iframe>
             </div>
           )}
           <CardHeader className="relative">

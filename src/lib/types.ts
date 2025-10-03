@@ -3,6 +3,7 @@ export type Module = {
   title: string;
   description: string;
   image: string; // id from placeholder-images.json
+  videoUrl?: string;
   content: {
     before: string[];
     during: string[];

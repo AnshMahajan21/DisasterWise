@@ -32,6 +32,7 @@ export const modules: Module[] = [
     title: 'Flood Safety (Monsoon & Cyclone)',
     description: 'Understand the risks of floods from monsoons and cyclones in India and how to respond effectively.',
     image: 'flood-module',
+    videoUrl: 'https://www.youtube.com/embed/43M5mZuzHF8',
     content: {
       before: [
         "Know your area's flood risk. Check if you live in a low-lying area, near a river, or a coastal region prone to storm surges.",
@@ -58,6 +59,7 @@ export const modules: Module[] = [
     title: 'Surviving Extreme Heatwaves',
     description: 'Learn to protect yourself and your family during the intense summer heatwaves common across India.',
     image: 'heatwave-module',
+    videoUrl: 'https://www.youtube.com/embed/kwUMBVO-ar0',
     content: {
       before: [
         "Check weather forecasts from the India Meteorological Department (IMD) for heatwave warnings.",
@@ -84,6 +86,7 @@ export const modules: Module[] = [
     title: 'Cyclone Survival Guide',
     description: 'Essential guide to surviving tropical cyclones common to India\'s coastal regions.',
     image: 'cyclone-module',
+    videoUrl: 'https://www.youtube.com/embed/cLEfKc-a0vQ',
     content: {
       before: [
         "Follow weather updates from IMD. Board up windows or apply storm shutters.",
@@ -110,6 +113,7 @@ export const modules: Module[] = [
     title: 'Landslide Safety',
     description: 'Learn to recognize landslide risks in hilly regions of India and what to do to stay safe.',
     image: 'landslide-module',
+    videoUrl: 'https://www.youtube.com/embed/krJLnXpemtQ',
     content: {
       before: [
         "Be aware of your surroundings. Look for warning signs like cracks in hillsides, leaning trees, or unusual sounds like rumbling.",
