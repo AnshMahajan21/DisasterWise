@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { cn } from '@/lib/utils';
 
 export const Logo = ({ className }: { className?: string }) => {
   const logoImage = PlaceHolderImages.find((img) => img.id === 'app-logo');
@@ -7,31 +8,23 @@ export const Logo = ({ className }: { className?: string }) => {
   if (!logoImage) {
     return (
       <div
-        className={className}
-        style={{
-          width: '100px',
-          height: '100px',
-          backgroundColor: '#cccccc',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: '8px',
-        }}
+        className={cn("bg-muted rounded-lg flex items-center justify-center", className)}
       >
-        <span style={{ color: '#ffffff', fontSize: '12px' }}>Logo</span>
+        <span className="text-muted-foreground text-xs">Logo</span>
       </div>
     );
   }
 
   return (
-    <Image
-      src={logoImage.imageUrl}
-      alt={logoImage.description}
-      data-ai-hint={logoImage.imageHint}
-      width={100}
-      height={100}
-      className={className}
-      priority
-    />
+    <div className={cn("relative", className)}>
+        <Image
+          src={logoImage.imageUrl}
+          alt={logoImage.description}
+          data-ai-hint={logoImage.imageHint}
+          fill
+          className="object-contain"
+          priority
+        />
+    </div>
   );
 };
