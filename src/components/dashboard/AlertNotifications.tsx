@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState, useRef } from 'react';
@@ -20,6 +21,12 @@ export default function AlertNotifications() {
   const [showAlert, setShowAlert] = useState(false);
   const [alertData, setAlertData] = useState<Alert | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [isClient, setIsClient] = useState(false); // State to track client-side rendering
+
+  // Only run this effect on the client
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const alertsQuery = useMemoFirebase(() => {
     // Only create the query if the user is authenticated
@@ -30,15 +37,15 @@ export default function AlertNotifications() {
   const { data: alerts, isLoading } = useCollection<Alert>(alertsQuery);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (isClient) {
         // Pre-load the audio
         audioRef.current = new Audio('/alert-sound.mp3');
         audioRef.current.preload = 'auto';
     }
-  }, []);
+  }, [isClient]);
 
   useEffect(() => {
-    if (user && alerts && alerts.length > 0) {
+    if (isClient && user && alerts && alerts.length > 0) {
       const latestAlert = alerts[0];
       const lastDismissedAlertId = localStorage.getItem('lastDismissedAlertId');
 
@@ -54,7 +61,7 @@ export default function AlertNotifications() {
         }
       }
     }
-  }, [alerts, user]);
+  }, [alerts, user, isClient]);
 
   const handleDismiss = () => {
     setShowAlert(false);
@@ -65,7 +72,8 @@ export default function AlertNotifications() {
     if(audioRef.current) audioRef.current.currentTime = 0;
   };
 
-  if (isUserLoading || !showAlert || !alertData || isLoading || !user) {
+  // Do not render anything on the server or before the client has mounted
+  if (!isClient || isUserLoading || !showAlert || !alertData || isLoading || !user) {
     return null;
   }
 
