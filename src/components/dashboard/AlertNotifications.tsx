@@ -31,7 +31,9 @@ export default function AlertNotifications() {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
+        // Pre-load the audio
         audioRef.current = new Audio('/alert-sound.mp3');
+        audioRef.current.preload = 'auto';
     }
   }, []);
 
@@ -44,7 +46,11 @@ export default function AlertNotifications() {
         setAlertData(latestAlert);
         setShowAlert(true);
         if (latestAlert.type === 'critical' || latestAlert.type === 'warning') {
-            audioRef.current?.play().catch(error => console.error("Audio playback failed:", error));
+            audioRef.current?.play().catch(error => {
+                // Autoplay is often blocked by browsers until a user interaction.
+                // We can ignore this error silently.
+                console.log("Audio playback failed, likely due to browser policy:", error);
+            });
         }
       }
     }
@@ -66,7 +72,7 @@ export default function AlertNotifications() {
   const alertStyles = {
     info: 'bg-blue-100 border-blue-500 text-blue-800 dark:bg-blue-900/50 dark:border-blue-700 dark:text-blue-300',
     warning: 'bg-yellow-100 border-yellow-500 text-yellow-800 dark:bg-yellow-900/50 dark:border-yellow-700 dark:text-yellow-300',
-    critical: 'bg-red-100 border-red-500 text-red-800 dark:bg-red-900/50 dark:border-red-700 dark:text-red-300',
+    critical: 'bg-red-100 border-red-500 text-red-800 dark:bg-red-900/50 dark:border-red-700 dark:text-red-300 animate-pulse',
   };
   
   const Icon = {
@@ -78,22 +84,25 @@ export default function AlertNotifications() {
   return (
     <div
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 p-4 border-b flex items-center justify-between shadow-lg",
+        "fixed top-5 right-5 z-50 p-4 border flex items-center justify-between shadow-lg rounded-lg max-w-md",
         alertStyles[alertData.type]
       )}
     >
       <div className="flex items-center gap-3">
         <Icon className="h-6 w-6" />
-        <p className="font-medium">{alertData.message}</p>
+        <div className="flex flex-col">
+           <span className="font-bold capitalize">{alertData.type} Alert!</span>
+           <p className="font-medium">{alertData.message}</p>
+        </div>
       </div>
       <Button
         variant="ghost"
         size="icon"
         onClick={handleDismiss}
-        className={cn("h-8 w-8", 
+        className={cn("h-8 w-8 shrink-0", 
             alertData.type === 'info' && 'hover:bg-blue-200 dark:hover:bg-blue-800',
             alertData.type === 'warning' && 'hover:bg-yellow-200 dark:hover:bg-yellow-800',
-            alertData.type === 'critical' && 'hover:bg-red-200 dark:hover:bg-red-800',
+            alertData.type === 'critical' && 'hover:bg-red-200 dark:hoverbg-red-800',
         )}
       >
         <X className="h-5 w-5" />

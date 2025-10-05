@@ -86,6 +86,9 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
 
     try {
       if (isRegisterPage) {
+        if (userType === 'admin') {
+          throw new Error("Teacher registration is not allowed.");
+        }
         const registrationValues = values as z.infer<typeof registerSchema>;
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const user = userCredential.user;
@@ -97,7 +100,7 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
             firstName: registrationValues.firstName,
             lastName: registrationValues.lastName,
             phone: registrationValues.phone,
-            userType: userType,
+            userType: 'student', // Always register as student
             createdAt: serverTimestamp(),
           }, { merge: true });
         }
@@ -105,7 +108,7 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
           title: "Registration Successful",
           description: "You have been successfully registered.",
         });
-        router.push(userType === 'admin' ? '/admin/dashboard' : '/');
+        router.push('/');
       } else {
         await signInWithEmailAndPassword(auth, email, password);
         toast({
@@ -142,8 +145,8 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
     ? 'Create your account to get started.'
     : 'Enter your details to access your dashboard.';
   const buttonText = isRegisterPage ? 'Register' : 'Login';
-
-  const showRegistrationLink = userType === 'student';
+  
+  const showRegistrationLink = !isRegisterPage && userType === 'student';
 
   return (
     <Card className="w-full max-w-md shadow-2xl">
@@ -269,20 +272,20 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
           </form>
         </Form>
         <div className="mt-4 text-center text-sm space-x-2">
-            {!isRegisterPage && showRegistrationLink && (
+            {showRegistrationLink && (
                  <Link href="/register/student" className="underline">
                     Don't have an account? Register
                 </Link>
             )}
-             {!isRegisterPage && !showRegistrationLink && (
-                <span>Teachers must be pre-verified.</span>
+            {!isRegisterPage && userType === 'admin' && (
+                <span className="text-muted-foreground">Teachers must be pre-verified and cannot register here.</span>
             )}
             {isRegisterPage && (
                  <Link href="/login/student" className="underline">
                     Already have an account? Login
                 </Link>
             )}
-          <span>|</span>
+            {!isRegisterPage && <span className="text-muted-foreground">|</span>}
            <Link href={userType === 'student' ? '/login/admin' : '/login/student'} className="underline">
             {userType === 'student' ? 'Teacher Login' : 'Student Login'}
           </Link>

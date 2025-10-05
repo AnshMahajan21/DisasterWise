@@ -46,32 +46,24 @@ export default function SendAlertForm() {
     },
   });
 
-  async function onSubmit(values: AlertFormValues) {
+  function onSubmit(values: AlertFormValues) {
     if (!firestore) return;
     setIsSending(true);
 
     const alertsColRef = collection(firestore, 'alerts');
     
-    try {
-        await addDocumentNonBlocking(alertsColRef, {
-            ...values,
-            timestamp: serverTimestamp(),
-        });
+    // Non-blocking write
+    addDocumentNonBlocking(alertsColRef, {
+        ...values,
+        timestamp: serverTimestamp(),
+    });
 
-        toast({
-            title: 'Alert Sent!',
-            description: 'The alert has been broadcast to all users.',
-        });
-        form.reset();
-    } catch (error: any) {
-        toast({
-            variant: "destructive",
-            title: 'Failed to Send Alert',
-            description: error.message || 'An unexpected error occurred.',
-        });
-    } finally {
-        setIsSending(false);
-    }
+    toast({
+        title: 'Alert Sent!',
+        description: 'The alert has been broadcast to all users.',
+    });
+    form.reset();
+    setIsSending(false);
   }
 
   return (
