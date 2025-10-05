@@ -23,6 +23,10 @@
           "description": "User's email address.",
           "format": "email"
         },
+        "phone": {
+          "type": "string",
+          "description": "User's phone number."
+        },
         "userType": {
           "type": "string",
           "description": "User access level: either 'admin' or 'student'"
@@ -35,7 +39,10 @@
       "required": [
         "id",
         "email",
-        "userType"
+        "userType",
+        "firstName",
+        "lastName",
+        "phone"
       ]
     },
     "LearningModule": {

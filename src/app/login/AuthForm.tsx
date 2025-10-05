@@ -29,7 +29,17 @@ import { doc, serverTimestamp } from 'firebase/firestore';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-const formSchema = z.object({
+const loginSchema = z.object({
+  email: z.string().email({ message: "Please enter a valid email address." }),
+  password: z
+    .string()
+    .min(6, { message: "Password must be at least 6 characters long." }),
+});
+
+const registerSchema = z.object({
+  firstName: z.string().min(1, { message: "First name is required." }),
+  lastName: z.string().min(1, { message: "Last name is required." }),
+  phone: z.string().min(10, { message: "Please enter a valid phone number." }),
   email: z.string().email({ message: "Please enter a valid email address." }),
   password: z
     .string()
@@ -49,11 +59,14 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
   const { firestore } = useFirebase();
   const router = useRouter();
 
+  const formSchema = isRegisterPage ? registerSchema : loginSchema;
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
       password: "",
+      ...(isRegisterPage && { firstName: "", lastName: "", phone: "" }),
     },
   });
 
@@ -64,6 +77,7 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
 
     try {
       if (isRegisterPage) {
+        const registrationValues = values as z.infer<typeof registerSchema>;
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const user = userCredential.user;
         if (user && firestore) {
@@ -71,6 +85,9 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
           setDocumentNonBlocking(userDocRef, {
             id: user.uid,
             email: user.email,
+            firstName: registrationValues.firstName,
+            lastName: registrationValues.lastName,
+            phone: registrationValues.phone,
             userType: userType,
             createdAt: serverTimestamp(),
           }, { merge: true });
@@ -138,6 +155,61 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            {isRegisterPage && (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="firstName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>First Name</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Your first name"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="lastName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Last Name</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Your last name"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                 <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Phone Number</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="tel"
+                            placeholder="Your phone number"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+              </>
+            )}
             <FormField
               control={form.control}
               name="email"
