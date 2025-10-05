@@ -437,7 +437,7 @@
           "params": [
             {
               "name": "alertId",
-              "description": "The unique identifier for the alert."
+              "description": "The unique identifier for the alert message."
             }
           ]
         }
