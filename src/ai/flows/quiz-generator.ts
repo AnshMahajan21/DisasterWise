@@ -18,7 +18,7 @@ const QuestionSchema = z.object({
   explanation: z.string().describe('A brief explanation of why the answer is correct.'),
 });
 
-export const GenerateQuizInputSchema = z.object({
+const GenerateQuizInputSchema = z.object({
   moduleTitle: z.string().describe('The title of the learning module.'),
   moduleContent: z
     .object({
@@ -30,7 +30,7 @@ export const GenerateQuizInputSchema = z.object({
 });
 export type GenerateQuizInput = z.infer<typeof GenerateQuizInputSchema>;
 
-export const GenerateQuizOutputSchema = z.object({
+const GenerateQuizOutputSchema = z.object({
   questions: z.array(QuestionSchema).length(5).describe('An array of 5 generated quiz questions.'),
 });
 export type GenerateQuizOutput = z.infer<typeof GenerateQuizOutputSchema>;
