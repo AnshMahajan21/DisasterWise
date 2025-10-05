@@ -15,9 +15,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ListChecks } from "lucide-react";
+import TestKnowledgeButton from "./TestKnowledgeButton";
 
 type Props = {
   params: { slug: string };
@@ -127,12 +126,7 @@ export default function ModulePage({ params }: Props) {
             </Accordion>
             
             <div className="mt-8 text-center">
-              <Button asChild size="lg">
-                <a href={`/quiz/${module.slug}`}>
-                  <ListChecks className="mr-2 h-5 w-5" />
-                  Test Your Knowledge
-                </a>
-              </Button>
+              <TestKnowledgeButton module={module} />
             </div>
           </CardContent>
         </Card>

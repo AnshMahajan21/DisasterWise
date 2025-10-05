@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { modules, quizzes, type QuizQuestion } from "@/lib/data";
-import { notFound } from "next/navigation";
+import { useState, useEffect } from "react";
+import { modules, type QuizQuestion } from "@/lib/data";
+import { notFound, useRouter } from "next/navigation";
 import {
   Card,
   CardContent,
@@ -14,12 +14,12 @@ import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { CheckCircle, XCircle, Loader2, Lightbulb } from "lucide-react";
+import { CheckCircle, XCircle, Loader2, Lightbulb, AlertTriangle } from "lucide-react";
 import { generatePersonalizedTips, PersonalizedTipsOutput } from "@/ai/flows/personalized-quiz-tips";
 import { useProgress } from "@/hooks/use-progress";
 import Link from "next/link";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-
+import { useFirebase } from "@/firebase";
 
 type QuizClientProps = {
   slug: string;
@@ -33,7 +33,11 @@ type UserAnswer = {
 
 export default function QuizClient({ slug }: QuizClientProps) {
   const module = modules.find((m) => m.slug === slug);
-  const questions = quizzes[slug];
+  const [questions, setQuestions] = useState<QuizQuestion[] | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
+  const { user } = useFirebase();
+
   const { completeModule } = useProgress();
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -44,8 +48,39 @@ export default function QuizClient({ slug }: QuizClientProps) {
   const [tips, setTips] = useState<PersonalizedTipsOutput | null>(null);
   const [isLoadingTips, setIsLoadingTips] = useState(false);
 
+  useEffect(() => {
+    const storedQuestions = sessionStorage.getItem(`quiz-${slug}`);
+    if (storedQuestions) {
+      try {
+        const parsedQuestions = JSON.parse(storedQuestions);
+        if (Array.isArray(parsedQuestions) && parsedQuestions.length > 0) {
+          setQuestions(parsedQuestions);
+        } else {
+           router.push(`/modules/${slug}`);
+        }
+      } catch (error) {
+        console.error("Failed to parse quiz questions from session storage", error);
+        router.push(`/modules/${slug}`);
+      }
+    } else {
+      // If there are no questions in session storage, redirect to the module page
+      router.push(`/modules/${slug}`);
+    }
+    setIsLoading(false);
+  }, [slug, router]);
+
+  if (isLoading) {
+    return (
+        <div className="flex flex-col justify-center items-center h-screen gap-4">
+            <Loader2 className="h-16 w-16 animate-spin text-primary" />
+            <p className="text-lg text-muted-foreground">Loading Quiz...</p>
+        </div>
+    )
+  }
+
   if (!module || !questions) {
-    notFound();
+    // This case will be handled by the redirect logic, but it's a good safeguard.
+    return notFound();
   }
 
   const handleNextQuestion = () => {
@@ -77,8 +112,8 @@ export default function QuizClient({ slug }: QuizClientProps) {
     setIsLoadingTips(true);
     setTips(null);
     try {
-      // For simplicity, we hardcode a location. In a real app, this would be from user profile.
-      const result = await generatePersonalizedTips({ quizResponses: userAnswers, userLocation: "California, USA" });
+      // In a real app, this would be from user profile.
+      const result = await generatePersonalizedTips({ quizResponses: userAnswers, userLocation: user?.displayName || "India" });
       setTips(result);
     } catch (error) {
       console.error("Failed to generate tips:", error);

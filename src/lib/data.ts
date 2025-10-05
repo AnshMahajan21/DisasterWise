@@ -6,6 +6,7 @@ export const modules: Module[] = [
     title: 'Earthquake Preparedness',
     description: 'Learn how to stay safe before, during, and after an earthquake. Focus on scenarios common in the Himalayan region and other seismic zones in India.',
     image: 'earthquake-module',
+    videoUrl: 'https://www.youtube.com/embed/Xgc90CoJbDI',
     content: {
       before: [
         "Secure heavy furniture like cupboards and refrigerators to wall studs to prevent them from toppling during tremors.",

@@ -7,11 +7,13 @@ type Props = {
   params: { slug: string };
 };
 
-export async function generateStaticParams() {
-  return modules.map((module) => ({
-    slug: module.slug,
-  }));
-}
+// Since quizzes are now dynamic, we should generate pages on demand
+// instead of at build time. This function is removed to switch to dynamic rendering.
+// export async function generateStaticParams() {
+//   return modules.map((module) => ({
+//     slug: module.slug,
+//   }));
+// }
 
 export async function generateMetadata({ params }: Props) {
   const module = modules.find((m) => m.slug === params.slug);
