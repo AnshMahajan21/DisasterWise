@@ -59,6 +59,15 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
   const { firestore } = useFirebase();
   const router = useRouter();
 
+  if (isRegisterPage && userType === 'admin') {
+    // Admins/teachers cannot register through the public form.
+    // This is a safeguard. The link to this page should also be removed.
+    if (typeof window !== 'undefined') {
+      router.push('/login/admin');
+    }
+    return null;
+  }
+
   const formSchema = isRegisterPage ? registerSchema : loginSchema;
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -91,11 +100,6 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
             userType: userType,
             createdAt: serverTimestamp(),
           }, { merge: true });
-
-          if (userType === 'admin') {
-            const adminRoleRef = doc(firestore, 'roles_admin', user.uid);
-            setDocumentNonBlocking(adminRoleRef, { grantedAt: serverTimestamp() }, { merge: true });
-          }
         }
         toast({
           title: "Registration Successful",
@@ -138,10 +142,8 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
     ? 'Create your account to get started.'
     : 'Enter your details to access your dashboard.';
   const buttonText = isRegisterPage ? 'Register' : 'Login';
-  const linkText = isRegisterPage
-    ? 'Already have an account? Login'
-    : "Don't have an account? Register";
-  const linkHref = isRegisterPage ? `/login/${userType}` : `/register/${userType}`;
+
+  const showRegistrationLink = userType === 'student';
 
   return (
     <Card className="w-full max-w-md shadow-2xl">
@@ -267,9 +269,19 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
           </form>
         </Form>
         <div className="mt-4 text-center text-sm space-x-2">
-          <Link href={linkHref} className="underline">
-            {linkText}
-          </Link>
+            {!isRegisterPage && showRegistrationLink && (
+                 <Link href="/register/student" className="underline">
+                    Don't have an account? Register
+                </Link>
+            )}
+             {!isRegisterPage && !showRegistrationLink && (
+                <span>Teachers must be pre-verified.</span>
+            )}
+            {isRegisterPage && (
+                 <Link href="/login/student" className="underline">
+                    Already have an account? Login
+                </Link>
+            )}
           <span>|</span>
            <Link href={userType === 'student' ? '/login/admin' : '/login/student'} className="underline">
             {userType === 'student' ? 'Teacher Login' : 'Student Login'}

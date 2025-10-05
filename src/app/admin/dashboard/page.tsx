@@ -12,22 +12,25 @@ export default function AdminDashboardPage() {
   const { user, isUserLoading, firestore } = useFirebase();
   const router = useRouter();
 
-  const userDocRef = useMemoFirebase(() => {
+  const adminRoleRef = useMemoFirebase(() => {
     if (!user || !firestore) return null;
-    return doc(firestore, 'users', user.uid);
+    return doc(firestore, 'roles_admin', user.uid);
   }, [user, firestore]);
   
-  const { data: userProfile, isLoading: isProfileLoading } = useDoc(userDocRef);
+  const { data: adminRole, isLoading: isAdminRoleLoading } = useDoc(adminRoleRef);
 
   useEffect(() => {
+    // If auth is done loading and there's no user, redirect to login.
     if (!isUserLoading && !user) {
       router.push('/login/admin');
-    } else if (!isProfileLoading && userProfile && userProfile.userType !== 'admin') {
-      router.push('/');
     }
-  }, [user, isUserLoading, userProfile, isProfileLoading, router]);
+    // If auth and role checks are done, and the user is not an admin, redirect.
+    if (!isUserLoading && !isAdminRoleLoading && user && !adminRole) {
+       router.push('/');
+    }
+  }, [user, isUserLoading, adminRole, isAdminRoleLoading, router]);
 
-  if (isUserLoading || isProfileLoading) {
+  if (isUserLoading || isAdminRoleLoading) {
     return (
       <div className="flex justify-center items-center h-screen">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -35,8 +38,9 @@ export default function AdminDashboardPage() {
     );
   }
 
-  if (!user || !userProfile || userProfile.userType !== 'admin') {
-    return null; // Redirect is handled by useEffect
+  // If after loading, the user is not an admin, render nothing while redirect happens.
+  if (!user || !adminRole) {
+    return null;
   }
 
   return (
