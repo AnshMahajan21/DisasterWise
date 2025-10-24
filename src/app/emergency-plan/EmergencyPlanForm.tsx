@@ -34,6 +34,7 @@ import { generateEmergencyPlan, type EmergencyPlanOutput } from "@/ai/flows/emer
 
 const formSchema = z.object({
   location: z.string().min(2, "Location in India is required."),
+  pincode: z.string().regex(/^\d{6}$/, "Please enter a valid 6-digit Indian pincode."),
   identifiedRisks: z.string().min(5, "Please describe the potential risks."),
 });
 
@@ -73,6 +74,7 @@ export default function EmergencyPlanForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       location: "",
+      pincode: "",
       identifiedRisks: "",
     },
   });
@@ -88,7 +90,11 @@ export default function EmergencyPlanForm() {
     setPlan(null);
     setMapSrc(null);
     try {
-      const result = await generateEmergencyPlan({ location: `${values.location}, India`, identifiedRisks: values.identifiedRisks });
+      const result = await generateEmergencyPlan({ 
+        location: `${values.location}, India`, 
+        pincode: values.pincode,
+        identifiedRisks: values.identifiedRisks 
+      });
       setPlan(result);
       const query = `${result.mapQuery}, ${values.location}, India`;
       setMapSrc(`https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`);
@@ -124,19 +130,34 @@ export default function EmergencyPlanForm() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="location"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Your Location in India (e.g., City, State)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Mumbai, Maharashtra" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Your Location (e.g., City, State)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., Mumbai, Maharashtra" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="pincode"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Pincode</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., 400001" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
               <FormField
                 control={form.control}
                 name="identifiedRisks"
@@ -268,3 +289,5 @@ export default function EmergencyPlanForm() {
     </div>
   );
 }
+
+    
