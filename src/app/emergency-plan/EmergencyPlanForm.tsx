@@ -29,7 +29,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Loader2, Route, ShieldAlert, Package, MapIcon, ExternalLink, RefreshCw } from "lucide-react";
+import { Loader2, Route, ShieldAlert, Package, MapIcon, ExternalLink, RefreshCw, Phone } from "lucide-react";
 import { generateEmergencyPlan, type EmergencyPlanOutput } from "@/ai/flows/emergency-plan-generator";
 
 const formSchema = z.object({
@@ -189,6 +189,17 @@ export default function EmergencyPlanForm() {
                 </AccordionTrigger>
                 <AccordionContent className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
                   <p>{plan.emergencyKitSuggestions}</p>
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="item-4">
+                <AccordionTrigger>
+                  <div className="flex items-center gap-2">
+                    <Phone className="h-5 w-5 text-primary" />
+                    Emergency Contacts
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
+                  <p>{plan.emergencyContacts}</p>
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="item-3">

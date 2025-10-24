@@ -21,6 +21,7 @@ export type EmergencyPlanInput = z.infer<typeof EmergencyPlanInputSchema>;
 const EmergencyPlanOutputSchema = z.object({
   evacuationRoutes: z.string().describe('A step-by-step description of suggested evacuation routes from the user\'s location in India.'),
   emergencyKitSuggestions: z.string().describe('Suggestions for items to include in an emergency kit, relevant to India.'),
+  emergencyContacts: z.string().describe('A list of relevant national and local emergency contact numbers for the identified risks in India (e.g., NDRF, Fire, Medical).'),
   additionalSafetyTips: z.string().describe('Any additional safety tips based on location and risks within India.'),
   mapQuery: z.string().describe('A 2-word map search query for an evacuation route from the location. e.g., "evacuation route"')
 });
@@ -42,6 +43,7 @@ Identified Risks: {{{identifiedRisks}}}
 Based on the user's location within India and the identified risks, generate a relevant emergency plan. 
 - For evacuation routes, provide a clear, step-by-step description for evacuating the area, considering Indian context (e.g., local landmarks, types of roads).
 - Include suggestions for items in an emergency kit relevant to an Indian household.
+- Provide a list of relevant national and local emergency contact numbers for the identified risks in India (e.g., NDRF, Fire, Medical).
 - Provide any additional safety tips specific to the location and risks in India.
 - Provide a 2-word map search query for a visual evacuation route (e.g., "evacuation route", "safe shelter").`,
 });
