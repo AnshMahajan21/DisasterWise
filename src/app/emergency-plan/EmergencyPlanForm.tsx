@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -28,13 +29,24 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Loader2, Route, ShieldAlert, Package, MapIcon, ExternalLink } from "lucide-react";
+import { Loader2, Route, ShieldAlert, Package, MapIcon, ExternalLink, RefreshCw } from "lucide-react";
 import { generateEmergencyPlan, type EmergencyPlanOutput } from "@/ai/flows/emergency-plan-generator";
 
 const formSchema = z.object({
-  location: z.string().min(2, "Location is required."),
-  identifiedRisks: z.string().min(10, "Please describe the potential risks."),
+  location: z.string().min(2, "Location in India is required."),
+  identifiedRisks: z.string().min(5, "Please describe the potential risks."),
 });
+
+const riskSuggestions = [
+  "Floods during monsoon",
+  "Earthquake tremors",
+  "Cyclone and high winds",
+  "Extreme heatwave",
+  "Urban flooding from heavy rain",
+  "Landslide risk in hilly area"
+];
+
+const getRandomRisk = () => riskSuggestions[Math.floor(Math.random() * riskSuggestions.length)];
 
 export default function EmergencyPlanForm() {
   const [plan, setPlan] = useState<EmergencyPlanOutput | null>(null);
@@ -49,14 +61,20 @@ export default function EmergencyPlanForm() {
     },
   });
 
+  // Set initial random risk suggestion on component mount
+  useEffect(() => {
+    form.setValue("identifiedRisks", getRandomRisk());
+  }, [form]);
+
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setPlan(null);
     setMapSrc(null);
     try {
-      const result = await generateEmergencyPlan(values);
+      const result = await generateEmergencyPlan({ location: `${values.location}, India`, identifiedRisks: values.identifiedRisks });
       setPlan(result);
-      const query = `${result.mapQuery}, ${values.location}`;
+      const query = `${result.mapQuery}, ${values.location}, India`;
       setMapSrc(`https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`);
 
     } catch (error) {
@@ -69,10 +87,14 @@ export default function EmergencyPlanForm() {
   const handleOpenDirections = () => {
     if (!plan) return;
     const location = form.getValues('location');
-    const query = `${plan.mapQuery} from ${location}`;
+    const query = `${plan.mapQuery} from ${location}, India`;
     const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
     window.open(url, '_blank');
   };
+
+  const handleSuggestRisk = () => {
+    form.setValue("identifiedRisks", getRandomRisk());
+  }
 
   return (
     <div className="space-y-8">
@@ -80,7 +102,7 @@ export default function EmergencyPlanForm() {
         <CardHeader>
           <CardTitle>Create Your Emergency Plan</CardTitle>
           <CardDescription>
-            Enter your location and potential risks to generate a personalized plan.
+            Enter your location in India and potential risks to generate a personalized plan.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -91,9 +113,9 @@ export default function EmergencyPlanForm() {
                 name="location"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Your Location (e.g., City, ZIP Code)</FormLabel>
+                    <FormLabel>Your Location in India (e.g., City, State)</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., San Francisco, CA 94103" {...field} />
+                      <Input placeholder="e.g., Mumbai, Maharashtra" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -104,7 +126,13 @@ export default function EmergencyPlanForm() {
                 name="identifiedRisks"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Identified Risks</FormLabel>
+                    <div className="flex justify-between items-center">
+                      <FormLabel>Identified Risks</FormLabel>
+                      <Button type="button" variant="ghost" size="sm" onClick={handleSuggestRisk}>
+                        <RefreshCw className="mr-2 h-4 w-4" />
+                        Suggest a risk
+                      </Button>
+                    </div>
                     <FormControl>
                       <Textarea
                         placeholder="e.g., Earthquakes, high winds, power outages"
