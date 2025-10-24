@@ -19,7 +19,7 @@ const EmergencyPlanInputSchema = z.object({
 export type EmergencyPlanInput = z.infer<typeof EmergencyPlanInputSchema>;
 
 const EmergencyPlanOutputSchema = z.object({
-  evacuationRoutes: z.string().describe('A step-by-step description of suggested evacuation routes from the user\'s location in India.'),
+  evacuationRoutes: z.array(z.string()).describe('An array of step-by-step suggested evacuation routes from the user\'s location in India. Use markdown bold (**) to emphasize key words.'),
   emergencyKitSuggestions: z.string().describe('Suggestions for items to include in an emergency kit, relevant to India.'),
   emergencyContacts: z.string().describe('A list of relevant national and local emergency contact numbers for the identified risks in India (e.g., NDRF, Fire, Medical).'),
   additionalSafetyTips: z.string().describe('Any additional safety tips based on location and risks within India.'),
@@ -41,7 +41,7 @@ Location: {{{location}}}
 Identified Risks: {{{identifiedRisks}}}
 
 Based on the user's location within India and the identified risks, generate a relevant emergency plan. 
-- For evacuation routes, provide a clear, step-by-step description for evacuating the area, considering Indian context (e.g., local landmarks, types of roads).
+- For evacuation routes, provide a clear, step-by-step description for evacuating the area, considering Indian context (e.g., local landmarks, types of roads). Return this as an array of strings, where each string is one step. Use markdown bold syntax (**word**) to highlight the most important keywords in each step.
 - Include suggestions for items in an emergency kit relevant to an Indian household.
 - Provide a list of relevant national and local emergency contact numbers for the identified risks in India (e.g., NDRF, Fire, Medical).
 - Provide any additional safety tips specific to the location and risks in India.

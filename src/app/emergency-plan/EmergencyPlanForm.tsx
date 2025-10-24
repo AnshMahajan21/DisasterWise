@@ -48,6 +48,22 @@ const riskSuggestions = [
 
 const getRandomRisk = () => riskSuggestions[Math.floor(Math.random() * riskSuggestions.length)];
 
+// Helper function to parse markdown bold and convert to underlined text
+const UnderlinedText = ({ text }: { text: string }) => {
+  const parts = text.split(/(\*\*.*?\*\*)/g);
+  return (
+    <>
+      {parts.map((part, index) => {
+        if (part.startsWith('**') && part.endsWith('**')) {
+          return <u key={index} className="decoration-destructive decoration-2">{part.slice(2, -2)}</u>;
+        }
+        return part;
+      })}
+    </>
+  );
+};
+
+
 export default function EmergencyPlanForm() {
   const [plan, setPlan] = useState<EmergencyPlanOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -176,8 +192,14 @@ export default function EmergencyPlanForm() {
                     Evacuation Routes
                   </div>
                 </AccordionTrigger>
-                <AccordionContent className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
-                  <p>{plan.evacuationRoutes}</p>
+                <AccordionContent className="prose prose-sm dark:prose-invert max-w-none">
+                  <ul className="list-disc pl-5 space-y-2">
+                    {plan.evacuationRoutes.map((step, index) => (
+                      <li key={index}>
+                        <UnderlinedText text={step} />
+                      </li>
+                    ))}
+                  </ul>
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="item-2">
