@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -23,9 +24,9 @@ import {
 } from "@/components/ui/card";
 import { Loader2, LogIn, UserPlus, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useFirebase, setDocumentNonBlocking } from '@/firebase';
+import { useFirebase } from '@/firebase';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, AuthErrorCodes } from "firebase/auth";
-import { doc, serverTimestamp } from 'firebase/firestore';
+import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -94,7 +95,8 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
         const user = userCredential.user;
         if (user && firestore) {
           const userDocRef = doc(firestore, 'users', user.uid);
-          setDocumentNonBlocking(userDocRef, {
+          // Using standard setDoc for reliability on registration
+          await setDoc(userDocRef, {
             id: user.uid,
             email: user.email,
             firstName: registrationValues.firstName,
@@ -126,12 +128,13 @@ export function AuthForm({ userType, isRegisterPage = false, titleOverride }: Au
       } else if (error.code === AuthErrorCodes.WEAK_PASSWORD) {
         description = "The password is too weak. Please use at least 6 characters."
       } else {
-        console.error("Authentication error:", error.code, error.message);
+        console.error("Authentication or Firestore error:", error);
+        description = "An error occurred while setting up your profile. Please try again."
       }
 
       toast({
         variant: "destructive",
-        title: "Authentication Failed",
+        title: isRegisterPage ? "Registration Failed" : "Login Failed",
         description,
       });
     } finally {
