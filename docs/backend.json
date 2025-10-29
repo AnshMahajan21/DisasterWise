@@ -433,7 +433,7 @@
           "schema": {
             "$ref": "#/backend/entities/Alert"
           },
-          "description": "Stores global alert notifications sent by admins. Writable only by admins, readable by all authenticated users.",
+          "description": "Stores global alert notifications sent by admins. Writable only by admins. CRITICAL: Must be readable by all authenticated users.",
           "params": [
             {
               "name": "alertId",
