@@ -12,7 +12,12 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Rules for the alerts collection
+    // Rule for listing the entire alerts collection
+    match /alerts {
+      allow list: if isSignedIn();
+    }
+
+    // Rules for individual alert documents
     match /alerts/{alertId} {
       // Allow any authenticated user to read a specific alert.
       allow get: if isSignedIn();
@@ -20,11 +25,6 @@ service cloud.firestore {
       allow create: if isAdmin();
       // Disallow updating or deleting alerts to preserve history.
       allow update, delete: if false;
-    }
-
-    // Allow any authenticated user to list all alerts. This is crucial.
-    match /alerts {
-        allow list: if isSignedIn();
     }
 
     // All authenticated users can see learning modules and resources
