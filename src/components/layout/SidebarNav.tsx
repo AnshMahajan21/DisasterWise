@@ -11,7 +11,8 @@ import {
   LogOut,
   LogIn,
   Megaphone,
-  UserPlus
+  UserPlus,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   SidebarMenu,
@@ -28,6 +29,7 @@ const navItems = [
   { href: '/risk-assessment', label: 'Risk Assessment', icon: ShieldCheck },
   { href: '/emergency-plan', label: 'Emergency Plan', icon: ClipboardList },
   { href: '/resources', label: 'Resources', icon: LifeBuoy },
+  { href: '/alerts', label: 'Alerts', icon: AlertTriangle },
 ];
 
 export function SidebarNav() {
