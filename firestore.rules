@@ -22,7 +22,7 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Allow any authenticated user to list all alerts.
+    // Allow any authenticated user to list all alerts. This is crucial.
     match /alerts {
         allow list: if isSignedIn();
     }
