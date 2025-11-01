@@ -1,15 +1,14 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Make alerts readable by anyone, but only writable by admins (a role that no longer exists in UI)
-    // This allows anonymous users to see alerts.
+    // Make alerts readable by anyone (including anonymous users), 
+    // but only writable by admins (a role that no longer exists in UI).
     match /alerts/{alertId} {
       allow read: if true;
-      // Write access is effectively removed by requiring a non-existent admin role.
       allow write: if get(/databases/$(database)/documents/roles_admin/$(request.auth.uid)).data.userType == 'admin';
     }
 
-    // All users can see learning modules, quizzes, and resources
+    // All users can see learning modules and resources
     match /learningModules/{moduleId}/{document=**} {
       allow read: if true;
     }
