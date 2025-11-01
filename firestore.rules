@@ -1,30 +1,43 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Make alerts readable by anyone (including anonymous users), 
-    // but only writable by admins (a role that no longer exists in UI).
-    match /alerts/{alertId} {
-      allow read: if true;
-      allow write: if get(/databases/$(database)/documents/roles_admin/$(request.auth.uid)).data.userType == 'admin';
-    }
-
-    // All users can see learning modules and resources
-    match /learningModules/{moduleId}/{document=**} {
-      allow read: if true;
-    }
-
-    match /emergencyResources/{resourceId} {
-      allow read: if true;
+    
+    // Helper function to check for admin role
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
     
-    // Users can only access their own data. This rule still applies to anonymous user sessions.
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth.uid == userId;
+    // Helper function to check if a user is signed in
+    function isSignedIn() {
+      return request.auth != null;
     }
 
-    // Admin role check document - access is removed.
+    // Alerts can be read by any authenticated user, but only written by admins.
+    match /alerts/{alertId} {
+      allow list, get: if isSignedIn();
+      allow create: if isAdmin();
+      allow update, delete: if false; // Admins can only create, not edit/delete history
+    }
+
+    // All authenticated users can see learning modules and resources
+    match /learningModules/{moduleId}/{document=**} {
+      allow read: if isSignedIn();
+      allow write: if false; // Content is static
+    }
+    match /emergencyResources/{resourceId} {
+      allow read: if isSignedIn();
+      allow write: if false; // Content is static
+    }
+    
+    // Users can read/write their own profile & progress data. Admins can read anyone's data.
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth.uid == userId;
+      allow get, list: if isAdmin();
+    }
+
+    // Admin role check document - only admins can read this collection
     match /roles_admin/{userId} {
-       allow read, write: if false;
+       allow read, write: if isAdmin();
     }
   }
 }

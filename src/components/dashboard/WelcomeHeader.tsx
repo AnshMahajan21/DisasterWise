@@ -1,14 +1,27 @@
 "use client";
 
-import { useFirebase } from "@/firebase";
+import { useFirebase, useUser } from "@/firebase";
 import { Logo } from "@/components/layout/Logo";
+import { useDoc, useMemoFirebase } from "@/firebase";
+import { doc } from 'firebase/firestore';
 
 export default function WelcomeHeader() {
-  const { isUserLoading } = useFirebase();
+  const { user, isUserLoading } = useUser();
+  const { firestore } = useFirebase();
+
+  const userProfileRef = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [user, firestore]);
+
+  const { data: userProfile } = useDoc<{ firstName: string }>(userProfileRef);
 
   const getWelcomeMessage = () => {
     if (isUserLoading) {
       return "Welcome to Disaster Wise";
+    }
+    if (user && userProfile) {
+      return `Welcome back, ${userProfile.firstName}!`;
     }
     return "Welcome to Disaster Wise";
   }

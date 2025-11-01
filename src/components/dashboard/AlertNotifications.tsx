@@ -21,15 +21,13 @@ export default function AlertNotifications() {
   const [showAlert, setShowAlert] = useState(false);
   const [alertData, setAlertData] = useState<Alert | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [isClient, setIsClient] = useState(false); // State to track client-side rendering
+  const [isClient, setIsClient] = useState(false);
 
-  // Only run this effect on the client
   useEffect(() => {
     setIsClient(true);
   }, []);
 
   const alertsQuery = useMemoFirebase(() => {
-    // Only create the query if the user is authenticated
     if (!firestore || !user) return null;
     return query(collection(firestore, 'alerts'), orderBy('timestamp', 'desc'), limit(1));
   }, [firestore, user]);
@@ -38,7 +36,6 @@ export default function AlertNotifications() {
 
   useEffect(() => {
     if (isClient) {
-        // Pre-load the audio
         audioRef.current = new Audio('/alert-sound.mp3');
         audioRef.current.preload = 'auto';
     }
@@ -54,8 +51,6 @@ export default function AlertNotifications() {
         setShowAlert(true);
         if (latestAlert.type === 'critical' || latestAlert.type === 'warning') {
             audioRef.current?.play().catch(error => {
-                // Autoplay is often blocked by browsers until a user interaction.
-                // We can ignore this error silently.
                 console.log("Audio playback failed, likely due to browser policy:", error);
             });
         }
@@ -72,7 +67,6 @@ export default function AlertNotifications() {
     if(audioRef.current) audioRef.current.currentTime = 0;
   };
 
-  // Do not render anything on the server or before the client has mounted
   if (!isClient || isUserLoading || !showAlert || !alertData || isLoading || !user) {
     return null;
   }

@@ -7,6 +7,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Loader2, AlertCircle, Info, Megaphone, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
+import { useUser } from '@/firebase';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 type Alert = {
   id: string;
@@ -34,7 +37,8 @@ const alertConfig = {
 };
 
 export default function AlertsPage() {
-  const { firestore, user } = useFirebase();
+  const { firestore } = useFirebase();
+  const { user, isUserLoading } = useUser();
 
   const alertsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -42,6 +46,32 @@ export default function AlertsPage() {
   }, [firestore, user]);
 
   const { data: alerts, isLoading } = useCollection<Alert>(alertsQuery);
+  
+  if (isUserLoading) {
+    return (
+      <div className="flex justify-center items-center py-10">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    )
+  }
+  
+  if (!user) {
+    return (
+       <div className="container mx-auto px-4 py-8 text-center">
+            <Card className="max-w-md mx-auto">
+                <CardHeader>
+                    <CardTitle>Access Denied</CardTitle>
+                    <CardDescription>You must be logged in to view alerts.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Button asChild>
+                        <Link href="/login/student">Login</Link>
+                    </Button>
+                </CardContent>
+            </Card>
+        </div>
+    )
+  }
 
   return (
     <div className="container mx-auto px-4 py-8">
