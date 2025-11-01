@@ -14,7 +14,8 @@ service cloud.firestore {
 
     // Alerts can be read by any authenticated user, but only written by admins.
     match /alerts/{alertId} {
-      allow list, get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow get: if isSignedIn();
       allow create: if isAdmin();
       allow update, delete: if false; // Admins can only create, not edit/delete history
     }
