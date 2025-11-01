@@ -12,12 +12,19 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Alerts can be read by any authenticated user, but only written by admins.
+    // Rules for the alerts collection
     match /alerts/{alertId} {
-      allow list: if isSignedIn();
+      // Allow any authenticated user to read a specific alert.
       allow get: if isSignedIn();
+
+      // Allow any authenticated user to list all alerts.
+      allow list: if isSignedIn();
+
+      // Only allow admin users to create new alerts.
       allow create: if isAdmin();
-      allow update, delete: if false; // Admins can only create, not edit/delete history
+      
+      // Disallow updating or deleting alerts to preserve history.
+      allow update, delete: if false;
     }
 
     // All authenticated users can see learning modules and resources
