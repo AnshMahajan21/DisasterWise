@@ -46,12 +46,14 @@ service cloud.firestore {
         allow read, write: if isOwner(userId);
     }
     
+    // Rule for reading a single alert document
     match /alerts/{alertId} {
       allow create: if isAdmin();
       allow get: if isSignedIn();
     }
     
-    match /alerts/{alertId} {
+    // Rule for listing the entire alerts collection
+    match /alerts {
        allow list: if isSignedIn();
     }
   }
