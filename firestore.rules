@@ -46,7 +46,7 @@ service cloud.firestore {
         allow read, write: if isOwner(userId);
     }
     
-    // Rule for reading a single alert document
+    // Rule for a single alert document
     match /alerts/{alertId} {
       allow create: if isAdmin();
       allow get: if isSignedIn();
